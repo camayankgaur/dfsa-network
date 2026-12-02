@@ -61,7 +61,7 @@
     let m = s.match(/^(\d{1,2})[-\s\/]([A-Za-z]{3})[A-Za-z]*[-\s\/](\d{4})$/);
     if (m && MONTHS[m[2].toLowerCase()]) return `${m[3]}-${String(MONTHS[m[2].toLowerCase()]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
-    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     return s;
   }
   const isWithdrawn = s => /withdrawn|inactive|cancel|revoked|former|ceased|expired/i.test(str(s));
@@ -222,7 +222,7 @@
       });
     } else if (kind === 'prohibited') {
       if (!name) return;
-      const id = 'P-' + (str(r.decisionRef) ? slug(r.decisionRef) : slug(name)); r._id = id;
+      const id = 'P-' + slug(name + ' ' + (str(r.date) || str(r.decisionRef))).slice(0, 80); r._id = id;
       this.putNode({ id, type: 'prohibited', name, status: str(r.status) || 'Prohibited', restriction: str(r.restriction), decisionRef: str(r.decisionRef), date: isoDate(r.date), pendingReview: !!r.pendingReview, individualRef: str(r.individualRef).toUpperCase(), url: str(r.url) || REGISTER + 'prohibited-individuals' });
     } else if (kind === 'notice') {
       const id = 'N-' + slug((r.firmRef || '') + ' ' + (r.title || name)).slice(0, 60); r._id = id;
@@ -294,6 +294,7 @@
     for (const e of roleEdges) { e.label = (e.functions || []).map(fnAbbr).join(' · ') || 'role'; }
     // auditors: Audit Principal roles imply Registered Auditor
     for (const e of roleEdges) if ((e.functions || []).includes('Audit Principal')) { const f = this.nodes.get(e.target); if (f && f.firmType === 'Authorised Firm') f.firmType = 'Registered Auditor' }
+    for (const e of this.edges.values()) if (e.type === 'HAS_SUB_FUND') { const p = this.nodes.get(e.source), c = this.nodes.get(e.target); if (p && c && !c.category && p.category) c.category = p.category }
     // ---- derived: shared officers ----
     const firmsOf = new Map();
     for (const e of roleEdges) { const f = this.nodes.get(e.target); if (!f || f.type !== 'firm') continue; if (!firmsOf.has(e.source)) firmsOf.set(e.source, new Map()); firmsOf.get(e.source).set(e.target, e.status === 'current') }

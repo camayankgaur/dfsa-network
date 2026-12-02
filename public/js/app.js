@@ -547,7 +547,7 @@ function regLink(n) {
   if (t === 'ext') return `<p class="muted" style="margin:2px 0 6px">Named on the register but not itself a DFSA-registered entity.</p>`;
   if (!n.url) return '';
   if (n.urlGuessed) { const cat = { firm: 'firms', individual: 'individuals', fund: 'funds', pf: 'passport-funds', prohibited: 'prohibited-individuals' }[t] || ''; return `<a class="reglink" href="${esc(REGISTER + cat)}" target="_blank" rel="noopener">Find on the DFSA register ↗</a> <span class="muted">(search ${esc(n.ref || n.name)})</span>` }
-  return /^https:\/\//.test(n.url) ? `<a class="reglink" href="${esc(n.url)}" target="_blank" rel="noopener">Open official DFSA register entry ↗</a>` : '';
+  return /^https:\/\//.test(n.url) ? `<a class="reglink" href="${esc(n.url)}" target="_blank" rel="noopener">${/\.pdf($|\?)/i.test(n.url) ? 'Open DFSA decision notice (PDF) ↗' : 'Open official DFSA register entry ↗'}</a>` : '';
 }
 function rowFor(id, via, small, cls = '') {
   const n = DS.nodes.get(id); if (!n) return ''; const t = vtype(n); const on = prevVis.has(id);
