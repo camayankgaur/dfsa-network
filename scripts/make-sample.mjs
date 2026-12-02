@@ -4,7 +4,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import N from './lib/normalize.mjs';
+import N, { DIFC } from './lib/normalize.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const A = {
@@ -85,9 +85,35 @@ const prohibited = [
   { name: 'Ms Prohibited Sample Two', status: 'Restricted', restriction: 'Restricted from performing Licensed Functions', decisionRef: 'DN-SAMPLE-2024-02', date: '05-Mar-2024', pendingReview: true, firms: [{ ref: 'F900111' }] },
 ];
 
-const graph = N.normalize({ firms, individuals, funds, passportedFunds, prohibited }, {
+// Fictitious DIFC Public Register entities (registered numbers 99xxx are not issued). Some are the
+// DIFC registration of a sample DFSA firm (linked by name); others are holding companies and
+// SPVs that only appear on the DIFC register and connect through shared directors / shareholders.
+const D = (regNo, name, extra) => ({ regNo, name, status: 'Active', source: 'sample', ...extra });
+const dir = (...names) => names.map(n => ({ name: n, role: 'Director', status: 'current' }));
+const difcEntities = [
+  D('99101', 'Falconridge Capital (DIFC) Limited', { category: 'Financial-related', licenseType: 'Regulated', legalStructure: 'Private Company', registeredOn: '2016-02-01', address: A.lattice.replace('DIFC', 'Dubai International Financial Centre'), activities: ['Managing a Collective Investment Fund'], detail: true,
+    officers: [...dir('Ms Leila Haddad-Morton', 'Mr Omar Al Nuaimi'), { name: 'Falconridge Holdings Limited', role: 'Shareholder', status: 'current' }, { name: 'Ms Ingrid Holm', role: 'Director', status: 'former', to: '2020-06-30' }] }),
+  D('99102', 'Saffron Dune Asset Management Ltd', { tradingName: 'Saffron Dune', category: 'Financial-related', licenseType: 'Regulated', legalStructure: 'Private Company', registeredOn: '2018-08-20', address: A.saffron, activities: ['Managing Assets', 'Managing a Collective Investment Fund'], detail: true,
+    officers: [...dir('Ms Leila Haddad-Morton', 'Daniel Okafor'), { name: 'Saffron Dune Holdings Limited', role: 'Shareholder', status: 'current' }, { name: 'Cobalt Reach Corporate Services Ltd', role: 'Secretary', status: 'current' }] }),
+  D('99150', 'Saffron Dune Holdings Limited', { category: 'Non-financial', licenseType: 'Non Regulated', legalStructure: 'Private Company', registeredOn: '2018-05-10', address: A.saffron, activities: ['Holding Company'], detail: true,
+    officers: [...dir('Daniel Okafor', 'Mr Faisal Rahman'), { name: 'Saffron Dune Group Ltd (Cayman)', role: 'Shareholder', status: 'current' }] }),
+  D('99151', 'Saffron Dune Real Estate SPV Limited', { category: 'Non-financial', licenseType: 'Non Regulated', legalStructure: 'Special Purpose Company', registeredOn: '2021-03-15', address: A.cobalt, activities: ['Special Purpose Vehicle'], detail: true,
+    officers: [...dir('Mr Faisal Rahman', 'Ms Leila Haddad-Morton'), { name: 'Saffron Dune Holdings Limited', role: 'Shareholder', status: 'current' }, { name: 'Cobalt Reach Corporate Services Ltd', role: 'Secretary', status: 'current' }] }),
+  D('99152', 'Lattice Infrastructure Holdings Ltd', { category: 'Non-financial', licenseType: 'Non Regulated', legalStructure: 'Private Company', registeredOn: '2022-11-01', address: 'Unit 14, Level 3, Gate Annex, Dubai International Financial Centre, Dubai, United Arab Emirates', activities: ['Holding Company'], detail: true,
+    officers: [...dir('Mr Omar Al Nuaimi', 'Mr Faisal Rahman'), { name: 'Falconridge Holdings Limited', role: 'Shareholder', status: 'current' }] }),
+  D('99153', 'Falconridge Holdings Limited', { category: 'Non-financial', licenseType: 'Non Regulated', legalStructure: 'Private Company', registeredOn: '2015-12-01', address: A.lattice.replace('DIFC', 'Dubai International Financial Centre'), activities: ['Holding Company'], detail: true,
+    officers: dir('Mr Omar Al Nuaimi', 'Ms Priya Raman') }),
+  D('99160', 'Qamar Harbour Bank', { tradingName: 'Qamar Harbour Bank (DIFC Branch)', category: 'Financial-related', licenseType: 'Regulated', legalStructure: 'Recognised Company', incorporatedIn: 'Bahrain', registeredOn: '2011-10-01', address: 'Level 30, Harbour Spire, Dubai International Financial Centre, Dubai, United Arab Emirates', activities: ['Accepting Deposits', 'Providing Credit'], detail: true,
+    officers: [...dir('Mr Julian Ashford'), { name: 'Qamar Harbour Bank B.S.C.', role: 'Shareholder', status: 'current' }] }),
+  D('99170', 'Juniper Crest Capital Ltd', { status: 'Dissolved', category: 'Financial-related', licenseType: 'Regulated', legalStructure: 'Private Company', registeredOn: '2014-02-01', dissolvedOn: '2023-01-31', activities: ['Arranging Deals in Investments'], detail: true,
+    officers: [{ name: 'Mr Karim Haddad', role: 'Director', status: 'former', to: '2017-04-15' }, { name: 'Mr Hassan Qureshi', role: 'Director', status: 'former', to: '2022-09-21' }] }),
+  D('99180', 'Gate Annex Cafe LLC', { category: 'Retail', licenseType: 'Non Regulated', legalStructure: 'Limited Liability Company', registeredOn: '2023-06-01', address: 'Unit 14, Level 3, Gate Annex, Dubai International Financial Centre, Dubai, United Arab Emirates', activities: ['Restaurant'], officers: dir('Ms Rania Saleh') }),
+];
+
+const graph = N.normalize({ firms, individuals, funds, passportedFunds, prohibited, difcEntities }, {
+  difcUpdated: '2026-12-02',
   sample: true, lastUpdated: '2026-12-02T00:00:00Z',
-  notes: 'SAMPLE DATA — every entity is fictitious and for demonstration only. Run the GitHub Action to load the public DFSA register.',
+  notes: 'SAMPLE DATA — every entity is fictitious and for demonstration only. Run the GitHub Action to load the public DFSA register; add DIFC records under data/difc/.',
 });
 const errs = N.validate(graph);
 if (errs.length) { console.error(errs); process.exit(1) }
@@ -103,4 +129,5 @@ individual,I900801,Ms Example Director,F900802,,Licensed Director;Senior Executi
 individual,I900802,Mr Example Officer,F900802,,Compliance Officer;Money Laundering Reporting Officer,Authorised Individuals (Withdrawn),01-Feb-2024,30-Jun-2025,,,,
 fund,C900801,Example Ridge Income Fund,,,,,,,,,Example Ridge Capital Ltd,Exempt Fund
 `);
+writeFileSync(join(root, 'public/data/examples/difc-records-example.csv'), DIFC.toCSV(DIFC.toRecords(difcEntities.slice(0, 4).map((r, i) => ({ ...r, regNo: String(99801 + i) })))));
 console.log('sample:', graph.counts);
