@@ -878,6 +878,47 @@ async function exportPNG() {
   const cv = document.createElement('canvas'); cv.width = Math.round(s.W * scale); cv.height = Math.round(s.H * scale); const x = cv.getContext('2d'); x.scale(scale, scale); x.drawImage(img, 0, 0);
   cv.toBlob(b => b ? saveFile('dfsa-network.png', b, 'image/png') : toast('Could not render PNG'), 'image/png');
 }
+/* ---- Excel ---- */
+async function downloadWorkbook() {
+  if (DS.origin === 'custom') { toast('Custom data loaded — use “Export current view to Excel”, or switch back to the published data'); return }
+  try {
+    const r = await fetch('data/dfsa-register.xlsx', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+    const name = `dfsa-register-${(DS.meta.lastUpdated || '').slice(0, 10) || 'latest'}${DS.meta.sample ? '-sample' : ''}.xlsx`;
+    saveFile(name, await r.blob(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  } catch (e) { toast('The workbook is not available here — run npm run build, or use “Export current view to Excel”') }
+}
+let xlsxLib = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlsxLib) return xlsxLib;
+  xlsxLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => res(window.XLSX); s.onerror = () => { xlsxLib = null; rej(new Error('could not load the Excel library')) }; document.head.append(s) });
+  return xlsxLib;
+}
+async function exportViewExcel() {
+  if (!prevVis.size) return toast('Nothing on the canvas to export');
+  let X; try { toast('Preparing Excel…'); X = await loadXLSX() } catch (e) { return toast('Excel export needs internet access: ' + e.message) }
+  const ids = [...prevVis], nd = id => DS.nodes.get(id) || {};
+  const ents = ids.map(id => { const n = nd(id), t = vtype(n); return {
+    Type: TYPE_NAME[t], Reference: n.ref || '', Name: n.name, Status: n.status || '', 'Firm type': n.firmType || '', 'Fund category': n.category || '', 'Fund type': n.fundType || '',
+    'Legal status': n.legalStatus || '', 'Licensed / registered': n.licensedOn || n.registeredOn || n.date || '', Address: n.address || '', Endorsements: (n.endorsements || []).join('; '),
+    'Financial services': (n.activities || []).join('; '), Restriction: n.restriction || '', 'Bridge score': bridgeScore(id) || '', 'Register / document URL': DS.meta.sample || n.urlGuessed ? '' : (n.url || '') } });
+  const links = edgeRecs.map(r => { const e = r.e, a = nd(e.source), b = nd(e.target); return {
+    'From ref': a.ref || '', From: a.name, Relationship: e.type.replace(/_/g, ' ').toLowerCase(), 'To ref': b.ref || '', To: b.name,
+    Functions: (e.functions || []).join(', '), Status: e.status || '', From_date: e.from || '', To_date: e.to || '', Basis: e.basis || '', Derived: e.derived ? 'yes' : '', 'Shared officers': e.count || '' } });
+  const about = [
+    { Item: 'Source', Value: 'DFSA Public Register — https://www.dfsa.ae/public-register/' }, { Item: 'Dataset updated', Value: DS.meta.lastUpdated || '' },
+    { Item: 'Exported', Value: new Date().toISOString() }, { Item: 'Nodes / links', Value: `${ents.length} / ${links.length}` },
+    { Item: 'Filters', Value: `roles: ${[...F.roles].join(', ')}; withdrawn: ${F.withdrawn ? 'shown' : 'hidden'}; firm types: ${[...F.firmTypes].join(', ')}${F.endorse.size ? '; endorsements: ' + [...F.endorse].join(', ') : ''}` },
+    { Item: 'Notice', Value: (DS.meta.sample ? 'SAMPLE DATA — fictitious. ' : '') + 'Research and visualisation only; not an official record. Derived links are inferred.' } ];
+  const wb = X.utils.book_new();
+  const add = (rows, name, widths) => { const ws = X.utils.json_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); if (rows.length) ws['!autofilter'] = { ref: ws['!ref'] }; X.utils.book_append_sheet(wb, ws, name) };
+  add(ents.sort((a, b) => a.Type.localeCompare(b.Type) || a.Name.localeCompare(b.Name)), 'Entities', [16, 12, 42, 14, 22, 20, 14, 24, 14, 44, 40, 50, 20, 10, 50]);
+  add(links, 'Relationships', [11, 38, 18, 11, 38, 44, 11, 12, 12, 18, 8, 10]);
+  add(about, 'About', [16, 110]);
+  const buf = X.write(wb, { type: 'array', bookType: 'xlsx' });
+  const seed = seeds()[0]; const nm = seed ? (DS.nodes.get(seed).name || '').replace(/[^\w]+/g, '-').slice(0, 40) : 'view';
+  saveFile(`dfsa-view-${nm}.xlsx`, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
 function useData(text, label) {
   let g;
   try { g = Nz.normalize(text, { lastUpdated: new Date().toISOString() }) } catch (e) { return toast('Could not read the data: ' + e.message) }
@@ -899,6 +940,7 @@ $('#bData').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); 
   ['Use published register data', '', () => { try { localStorage.removeItem('dfsa-explorer:custom-data') } catch (e) { } boot(true) }],
   ['Use bundled sample', '', () => boot(true, 'sample')],
   ['Download dataset (JSON)', '', () => saveFile('dfsa-graph.json', JSON.stringify({ schema: Nz.SCHEMA, lastUpdated: DS.meta.lastUpdated, sample: DS.meta.sample, nodes: [...DS.nodes.values()], edges: DS.edges }), 'application/json')],
+  '-', 'Excel', ['Download full register workbook (.xlsx)', '', downloadWorkbook], ['Export current view to Excel', '', exportViewExcel],
   '-', 'Export view', ['View as JSON', '', () => saveFile('dfsa-view.json', viewJSON(), 'application/json')], ['SVG image', '', () => { const s = buildSVG(); s ? saveFile('dfsa-network.svg', s.str, 'image/svg+xml') : toast('Nothing to export') }], ['PNG image', '', exportPNG],
   '-', ['Clear canvas', '', () => { mutate(() => { C.clear(); selected = null; focusId = null; PATH = null }); try { history.replaceState(null, '', location.pathname + location.search) } catch (e) { } }],
 ], r.left, r.bottom + 6) };
