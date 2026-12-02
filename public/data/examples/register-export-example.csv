@@ -1,0 +1,7 @@
+type,ref,name,firm_ref,firm_name,functions,status,effective_date,withdrawal_date,address,firm_type,fund_manager,fund_category
+firm,F900801,Example Harbour Advisers Ltd,,,,,,,"Level 3, Example House, DIFC, Dubai",Authorised Firm,,
+firm,F900802,Example Ridge Capital Ltd,,,,,,,"Level 3, Example House, DIFC, Dubai",Authorised Firm,,
+individual,I900801,Ms Example Director,F900801,,Licensed Director,Authorised Individuals,01-Jan-2023,,,,,
+individual,I900801,Ms Example Director,F900802,,Licensed Director;Senior Executive Officer,Authorised Individuals,01-Feb-2024,,,,,
+individual,I900802,Mr Example Officer,F900802,,Compliance Officer;Money Laundering Reporting Officer,Authorised Individuals (Withdrawn),01-Feb-2024,30-Jun-2025,,,,
+fund,C900801,Example Ridge Income Fund,,,,,,,,,Example Ridge Capital Ltd,Exempt Fund

@@ -1,0 +1,1671 @@
+{
+ "schema": "dfsa-graph/1",
+ "lastUpdated": "2026-12-02T00:00:00Z",
+ "source": "https://www.dfsa.ae/public-register/",
+ "sample": true,
+ "notes": "SAMPLE DATA — every entity is fictitious and for demonstration only. Run the GitHub Action to load the public DFSA register.",
+ "counts": {
+  "firm": 15,
+  "individual": 28,
+  "fund": 7,
+  "passported_fund": 3,
+  "prohibited": 2,
+  "notice": 3,
+  "RELATED_ENTITY": 19,
+  "HOLDS_ROLE_AT": 44,
+  "MANAGES_FUND": 10,
+  "HAS_SUB_FUND": 3,
+  "APPOINTED_AGENT": 3,
+  "SHARED_ADDRESS": 4
+ },
+ "nodes": [
+  {
+   "id": "F900101",
+   "type": "firm",
+   "ref": "F900101",
+   "name": "Falconridge Capital (DIFC) Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2016-03-14",
+   "address": "Level 12, Lattice Tower, DIFC, PO Box 900100, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients"
+   ],
+   "activities": [
+    "Managing a Collective Investment Fund",
+    "Advising on Financial Products",
+    "Arranging Deals in Investments"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/falconridge-capital-difc-limited",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900102",
+   "type": "firm",
+   "ref": "F900102",
+   "name": "Saffron Dune Asset Management Ltd",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2018-09-02",
+   "address": "Office 704, Saffron Court, DIFC, PO Box 900200, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients",
+    "Retail Clients"
+   ],
+   "activities": [
+    "Managing a Collective Investment Fund",
+    "Managing Assets",
+    "Providing Custody"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/saffron-dune-asset-management-ltd",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900103",
+   "type": "firm",
+   "ref": "F900103",
+   "name": "Saffron Dune Advisory Ltd",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2020-01-19",
+   "address": "Office 704, Saffron Court, DIFC, PO Box 900200, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients"
+   ],
+   "activities": [
+    "Advising on Financial Products",
+    "Arranging Credit or Advising on Credit"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/saffron-dune-advisory-ltd",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900104",
+   "type": "firm",
+   "ref": "F900104",
+   "name": "Meridian Lattice Partners Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2015-06-07",
+   "address": "Level 5, Meridian Arc, DIFC, PO Box 900400, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients",
+    "Market Counterparties"
+   ],
+   "activities": [
+    "Dealing in Investments as Agent",
+    "Dealing in Investments as Principal",
+    "Arranging Custody"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/meridian-lattice-partners-limited",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900105",
+   "type": "firm",
+   "ref": "F900105",
+   "name": "Qamar Harbour Bank (DIFC Branch)",
+   "legalStatus": "Non-DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2011-11-23",
+   "address": "Level 30, Harbour Spire, DIFC, PO Box 900500, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients",
+    "Market Counterparties"
+   ],
+   "activities": [
+    "Accepting Deposits",
+    "Providing Credit",
+    "Dealing in Investments as Principal"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/qamar-harbour-bank-difc-branch",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900106",
+   "type": "firm",
+   "ref": "F900106",
+   "name": "Northgate Trustee Services Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2019-04-11",
+   "address": "Office 210, Northgate Pavilion, DIFC, PO Box 900600, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients"
+   ],
+   "activities": [
+    "Providing Trust Services",
+    "Acting as the Trustee of a Fund"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/northgate-trustee-services-limited",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900107",
+   "type": "firm",
+   "ref": "F900107",
+   "name": "Oasis Ledger Auditors LLP",
+   "legalStatus": "Non-DIFC Limited Liability Partnership",
+   "firmType": "Registered Auditor",
+   "licensedOn": "2013-10-30",
+   "address": "Level 9, Ledger Point, Sheikh Zayed Road, PO Box 900700, Dubai, UAE",
+   "activities": [
+    "Audit Services",
+    "Domestic Funds",
+    "Domestic Authorised Firms"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/oasis-ledger-auditors-llp",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900108",
+   "type": "firm",
+   "ref": "F900108",
+   "name": "Cobalt Reach Corporate Services Ltd",
+   "legalStatus": "DIFC Company",
+   "firmType": "DNFBP",
+   "licensedOn": "2021-02-15",
+   "address": "Unit 3, Level 2, Cobalt House, DIFC, PO Box 900800, Dubai, UAE",
+   "activities": [
+    "Company Service Provider"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/cobalt-reach-corporate-services-ltd",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900109",
+   "type": "firm",
+   "ref": "F900109",
+   "name": "Halcyon Exchange Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Market Institution",
+   "licensedOn": "2014-07-01",
+   "address": "Level 1, Halcyon Plaza, DIFC, PO Box 900900, Dubai, UAE",
+   "activities": [
+    "Operating an Exchange"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/halcyon-exchange-limited",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900110",
+   "type": "firm",
+   "ref": "F900110",
+   "name": "Tamarind Wealth (DIFC) Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2017-08-18",
+   "address": "Unit 3, Level 2, Cobalt House, DIFC, PO Box 900800, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients",
+    "Retail Clients"
+   ],
+   "activities": [
+    "Managing a Collective Investment Fund",
+    "Advising on Financial Products",
+    "Managing Assets"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/tamarind-wealth-difc-limited",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900111",
+   "type": "firm",
+   "ref": "F900111",
+   "name": "Juniper Crest Capital Ltd",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2014-03-09",
+   "address": "Office 1102, Juniper Heights, DIFC, PO Box 901100, Dubai, UAE",
+   "activities": [
+    "Arranging Deals in Investments"
+   ],
+   "status": "Withdrawn",
+   "url": "https://www.dfsa.ae/public-register/firms/juniper-crest-capital-ltd",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "F900112",
+   "type": "firm",
+   "ref": "F900112",
+   "name": "Azure Meadow Fund Services Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "2022-05-26",
+   "address": "Unit 3, Level 2, Cobalt House, DIFC, PO Box 900800, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients"
+   ],
+   "activities": [
+    "Providing Fund Administration"
+   ],
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/firms/azure-meadow-fund-services-limited",
+   "urlGuessed": true,
+   "external": false
+  },
+  {
+   "id": "I900201",
+   "type": "individual",
+   "ref": "I900201",
+   "name": "Ms Leila Haddad-Morton",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-leila-haddad-morton",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900202",
+   "type": "individual",
+   "ref": "I900202",
+   "name": "Mr Daniel Okafor",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-daniel-okafor",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900203",
+   "type": "individual",
+   "ref": "I900203",
+   "name": "Mr Rohan Mehta",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-rohan-mehta",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900204",
+   "type": "individual",
+   "ref": "I900204",
+   "name": "Ms Sara Lindqvist",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-sara-lindqvist",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900205",
+   "type": "individual",
+   "ref": "I900205",
+   "name": "Mr Omar Al Nuaimi",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-omar-al-nuaimi",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900206",
+   "type": "individual",
+   "ref": "I900206",
+   "name": "Ms Priya Raman",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-priya-raman",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900207",
+   "type": "individual",
+   "ref": "I900207",
+   "name": "Mr Tomasz Nowak",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-tomasz-nowak",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900208",
+   "type": "individual",
+   "ref": "I900208",
+   "name": "Mr Karim Haddad",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-karim-haddad",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900209",
+   "type": "individual",
+   "ref": "I900209",
+   "name": "Ms Hannah Brooks",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-hannah-brooks",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900210",
+   "type": "individual",
+   "ref": "I900210",
+   "name": "Mr Yusuf Rahimi",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-yusuf-rahimi",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900211",
+   "type": "individual",
+   "ref": "I900211",
+   "name": "Mr Ahmed Saeed Bin Hamad",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-ahmed-saeed-bin-hamad",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900212",
+   "type": "individual",
+   "ref": "I900212",
+   "name": "Ms Claire Dubois",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-claire-dubois",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900213",
+   "type": "individual",
+   "ref": "I900213",
+   "name": "Mr Vikram Iyer",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-vikram-iyer",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900214",
+   "type": "individual",
+   "ref": "I900214",
+   "name": "Mr Julian Ashford",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-julian-ashford",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900215",
+   "type": "individual",
+   "ref": "I900215",
+   "name": "Ms Fatima Al Zarooni",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-fatima-al-zarooni",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900216",
+   "type": "individual",
+   "ref": "I900216",
+   "name": "Mr George Petrou",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-george-petrou",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900217",
+   "type": "individual",
+   "ref": "I900217",
+   "name": "Ms Nadia Karam",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-nadia-karam",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900218",
+   "type": "individual",
+   "ref": "I900218",
+   "name": "Mr Ben Carter",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-ben-carter",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900219",
+   "type": "individual",
+   "ref": "I900219",
+   "name": "Mr Sameer Kapoor",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-sameer-kapoor",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900220",
+   "type": "individual",
+   "ref": "I900220",
+   "name": "Ms Elena Rossi",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-elena-rossi",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900221",
+   "type": "individual",
+   "ref": "I900221",
+   "name": "Mr Imran Siddiqui",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-imran-siddiqui",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900222",
+   "type": "individual",
+   "ref": "I900222",
+   "name": "Ms Mariam Al Ali",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-mariam-al-ali",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900223",
+   "type": "individual",
+   "ref": "I900223",
+   "name": "Mr Lucas Meyer",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-lucas-meyer",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900224",
+   "type": "individual",
+   "ref": "I900224",
+   "name": "Mr Hassan Qureshi",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-hassan-qureshi",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900225",
+   "type": "individual",
+   "ref": "I900225",
+   "name": "Mr Restricted Sample Person",
+   "status": "Withdrawn",
+   "restriction": "Prohibited",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-restricted-sample-person",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900226",
+   "type": "individual",
+   "ref": "I900226",
+   "name": "Ms Aisha Mansour",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-aisha-mansour",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900227",
+   "type": "individual",
+   "ref": "I900227",
+   "name": "Mr Peter Lang",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/mr-peter-lang",
+   "urlGuessed": true
+  },
+  {
+   "id": "I900228",
+   "type": "individual",
+   "ref": "I900228",
+   "name": "Ms Ingrid Holm",
+   "status": "Authorised",
+   "url": "https://www.dfsa.ae/public-register/individuals/ms-ingrid-holm",
+   "urlGuessed": true
+  },
+  {
+   "id": "C900301",
+   "type": "fund",
+   "ref": "C900301",
+   "name": "Falconridge Real Assets Fund (CEIC) Limited",
+   "fundType": "Registered Fund",
+   "category": "Exempt Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2017-10-20",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900302",
+   "type": "fund",
+   "ref": "C900302",
+   "name": "Saffron Dune Umbrella Fund PCC",
+   "fundType": "Registered Fund",
+   "category": "Public Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2019-01-15",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900302A",
+   "type": "fund",
+   "ref": "C900302A",
+   "name": "Saffron Dune Sukuk Income Cell",
+   "fundType": "Sub Fund",
+   "category": "Public Fund",
+   "passported": true,
+   "domestic": true,
+   "domicile": "DIFC",
+   "publicPrivate": "Public",
+   "passportedTo": [
+    "SCA"
+   ],
+   "regulator": "DFSA",
+   "registeredOn": "2019-01-15",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900302B",
+   "type": "fund",
+   "ref": "C900302B",
+   "name": "Saffron Dune GCC Equity Cell",
+   "fundType": "Sub Fund",
+   "category": "Public Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2020-03-02",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900302C",
+   "type": "fund",
+   "ref": "C900302C",
+   "name": "Saffron Dune Infrastructure Cell",
+   "fundType": "Sub Fund",
+   "category": "Public Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2023-11-11",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900303",
+   "type": "fund",
+   "ref": "C900303",
+   "name": "Saffron Dune Private Credit Fund",
+   "fundType": "Registered Fund",
+   "category": "Qualified Investor Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2022-08-08",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900304",
+   "type": "fund",
+   "ref": "C900304",
+   "name": "Tamarind Global Allocation Fund",
+   "fundType": "Registered Fund",
+   "category": "Exempt Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2019-01-30",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "C900305",
+   "type": "fund",
+   "ref": "C900305",
+   "name": "Pelican Point Feeder Fund",
+   "fundType": "Registered Fund",
+   "category": "Exempt Fund",
+   "passported": false,
+   "domestic": true,
+   "domicile": "DIFC",
+   "registeredOn": "2021-04-14",
+   "status": "Active",
+   "url": "https://www.dfsa.ae/public-register/funds"
+  },
+  {
+   "id": "PF-900002",
+   "type": "fund",
+   "name": "Meridian Lattice ADGM Opportunities Fund",
+   "fundType": "Passported Fund",
+   "passported": true,
+   "domestic": false,
+   "domicile": "ADGM",
+   "publicPrivate": "Private",
+   "passportedTo": [
+    "DFSA"
+   ],
+   "regulator": "DFSA",
+   "registeredOn": "2023-05-09",
+   "status": "Passported Fund (Active)",
+   "url": "https://www.dfsa.ae/public-register/passport-funds/900002"
+  },
+  {
+   "id": "PF-900003",
+   "type": "fund",
+   "name": "Northgate Sukuk Fund",
+   "fundType": "Passported Fund",
+   "passported": true,
+   "domestic": false,
+   "domicile": "ADGM",
+   "publicPrivate": "Private",
+   "passportedTo": [
+    "DFSA",
+    "SCA"
+   ],
+   "regulator": "FSRA",
+   "registeredOn": "2024-10-01",
+   "status": "Passported Fund (Active)",
+   "url": "https://www.dfsa.ae/public-register/passport-funds/900003"
+  },
+  {
+   "id": "P-dn-sample-2022-07",
+   "type": "prohibited",
+   "name": "Mr Restricted Sample Person",
+   "status": "Prohibited",
+   "restriction": "Prohibited from performing any function in connection with financial services in or from the DIFC",
+   "decisionRef": "DN-SAMPLE-2022-07",
+   "date": "2022-09-21",
+   "pendingReview": false,
+   "individualRef": "I900225",
+   "url": "https://www.dfsa.ae/public-register/prohibited-individuals"
+  },
+  {
+   "id": "P-dn-sample-2024-02",
+   "type": "prohibited",
+   "name": "Ms Prohibited Sample Two",
+   "status": "Restricted",
+   "restriction": "Restricted from performing Licensed Functions",
+   "decisionRef": "DN-SAMPLE-2024-02",
+   "date": "2024-03-05",
+   "pendingReview": true,
+   "url": "https://www.dfsa.ae/public-register/prohibited-individuals"
+  },
+  {
+   "id": "N-f900110-waiver-fund-custody-arrangements-sample",
+   "type": "notice",
+   "name": "Waiver: fund custody arrangements (sample)",
+   "noticeKind": "Waiver Notice",
+   "date": "2025-02-12"
+  },
+  {
+   "id": "N-f900110-modification-capital-reporting-frequency-sample",
+   "type": "notice",
+   "name": "Modification: capital reporting frequency (sample)",
+   "noticeKind": "Modification Notice",
+   "date": "2024-06-03"
+  },
+  {
+   "id": "N-f900111-decision-notice-juniper-crest-capital-sample",
+   "type": "notice",
+   "name": "Decision Notice: Juniper Crest Capital (sample)",
+   "noticeKind": "Regulatory Action",
+   "date": "2022-09-21"
+  },
+  {
+   "id": "X-pelican-point-investments-ltd",
+   "type": "firm",
+   "name": "Pelican Point Investments Ltd",
+   "firmType": "External entity",
+   "external": true
+  },
+  {
+   "id": "X-gulf-example-bank-pjsc",
+   "type": "firm",
+   "name": "Gulf Example Bank PJSC",
+   "firmType": "External entity",
+   "external": true
+  },
+  {
+   "id": "X-northgate-capital-adgm-ltd",
+   "type": "firm",
+   "name": "Northgate Capital (ADGM) Ltd",
+   "firmType": "External entity",
+   "external": true,
+   "regulator": "FSRA"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "type": "RELATED_ENTITY",
+   "source": "F900110",
+   "target": "N-f900110-waiver-fund-custody-arrangements-sample",
+   "basis": "notice",
+   "label": "Waiver Notice"
+  },
+  {
+   "id": "e2",
+   "type": "RELATED_ENTITY",
+   "source": "F900110",
+   "target": "N-f900110-modification-capital-reporting-frequency-sample",
+   "basis": "notice",
+   "label": "Modification Notice"
+  },
+  {
+   "id": "e3",
+   "type": "RELATED_ENTITY",
+   "source": "F900111",
+   "target": "N-f900111-decision-notice-juniper-crest-capital-sample",
+   "basis": "notice",
+   "label": "Regulatory Action"
+  },
+  {
+   "id": "e4",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900201",
+   "target": "F900101",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2016-03-14",
+   "label": "LD"
+  },
+  {
+   "id": "e5",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900201",
+   "target": "F900102",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2018-09-02",
+   "label": "LD"
+  },
+  {
+   "id": "e6",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900201",
+   "target": "F900103",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2020-01-19",
+   "label": "LD"
+  },
+  {
+   "id": "e7",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900202",
+   "target": "F900102",
+   "functions": [
+    "Senior Executive Officer",
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2018-09-02",
+   "label": "SEO · LD"
+  },
+  {
+   "id": "e8",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900202",
+   "target": "F900103",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2020-01-19",
+   "label": "LD"
+  },
+  {
+   "id": "e9",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900203",
+   "target": "F900102",
+   "functions": [
+    "Finance Officer",
+    "Senior Manager"
+   ],
+   "status": "current",
+   "from": "2023-01-10",
+   "label": "FO · SM"
+  },
+  {
+   "id": "ea",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900203",
+   "target": "F900101",
+   "functions": [
+    "Finance Officer"
+   ],
+   "status": "withdrawn",
+   "from": "2019-05-01",
+   "to": "2022-12-31",
+   "label": "FO"
+  },
+  {
+   "id": "eb",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900204",
+   "target": "F900102",
+   "functions": [
+    "Compliance Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2018-09-02",
+   "label": "CO · MLRO"
+  },
+  {
+   "id": "ec",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900204",
+   "target": "F900103",
+   "functions": [
+    "Compliance Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2020-01-19",
+   "label": "CO · MLRO"
+  },
+  {
+   "id": "ed",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900205",
+   "target": "F900101",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2016-03-14",
+   "label": "SEO"
+  },
+  {
+   "id": "ee",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900206",
+   "target": "F900101",
+   "functions": [
+    "Finance Officer",
+    "Senior Manager"
+   ],
+   "status": "current",
+   "from": "2023-01-15",
+   "label": "FO · SM"
+  },
+  {
+   "id": "ef",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900207",
+   "target": "F900101",
+   "functions": [
+    "Compliance Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2021-06-01",
+   "label": "CO · MLRO"
+  },
+  {
+   "id": "eg",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900207",
+   "target": "F900104",
+   "functions": [
+    "Compliance Officer"
+   ],
+   "status": "withdrawn",
+   "from": "2015-06-07",
+   "to": "2021-05-30",
+   "label": "CO"
+  },
+  {
+   "id": "eh",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900208",
+   "target": "F900104",
+   "functions": [
+    "Senior Executive Officer",
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2015-06-07",
+   "label": "SEO · LD"
+  },
+  {
+   "id": "ei",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900208",
+   "target": "F900111",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "withdrawn",
+   "from": "2014-03-09",
+   "to": "2017-04-15",
+   "label": "LD"
+  },
+  {
+   "id": "ej",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900209",
+   "target": "F900104",
+   "functions": [
+    "Finance Officer"
+   ],
+   "status": "current",
+   "from": "2020-10-12",
+   "label": "FO"
+  },
+  {
+   "id": "ek",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900210",
+   "target": "F900104",
+   "functions": [
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2021-06-01",
+   "label": "MLRO"
+  },
+  {
+   "id": "el",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900210",
+   "target": "F900110",
+   "functions": [
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2017-08-18",
+   "label": "MLRO"
+  },
+  {
+   "id": "em",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900211",
+   "target": "F900105",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2011-11-23",
+   "label": "SEO"
+  },
+  {
+   "id": "en",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900212",
+   "target": "F900105",
+   "functions": [
+    "Finance Officer"
+   ],
+   "status": "current",
+   "from": "2019-03-04",
+   "label": "FO"
+  },
+  {
+   "id": "eo",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900213",
+   "target": "F900105",
+   "functions": [
+    "Compliance Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2018-07-17",
+   "label": "CO · MLRO"
+  },
+  {
+   "id": "ep",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900214",
+   "target": "F900105",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2011-11-23",
+   "label": "LD"
+  },
+  {
+   "id": "eq",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900214",
+   "target": "F900106",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2019-04-11",
+   "label": "LD"
+  },
+  {
+   "id": "er",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900214",
+   "target": "F900109",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2014-07-01",
+   "label": "LD"
+  },
+  {
+   "id": "es",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900215",
+   "target": "F900106",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2019-04-11",
+   "label": "SEO"
+  },
+  {
+   "id": "et",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900215",
+   "target": "F900112",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2022-05-26",
+   "label": "LD"
+  },
+  {
+   "id": "eu",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900216",
+   "target": "F900106",
+   "functions": [
+    "Compliance Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2019-04-11",
+   "label": "CO · MLRO"
+  },
+  {
+   "id": "ev",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900216",
+   "target": "F900112",
+   "functions": [
+    "Compliance Officer"
+   ],
+   "status": "current",
+   "from": "2022-05-26",
+   "label": "CO"
+  },
+  {
+   "id": "ew",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900217",
+   "target": "F900107",
+   "functions": [
+    "Audit Principal"
+   ],
+   "status": "current",
+   "from": "2013-10-30",
+   "label": "AP"
+  },
+  {
+   "id": "ex",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900218",
+   "target": "F900107",
+   "functions": [
+    "Audit Principal"
+   ],
+   "status": "current",
+   "from": "2020-02-05",
+   "label": "AP"
+  },
+  {
+   "id": "ey",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900219",
+   "target": "F900108",
+   "functions": [
+    "Senior Executive Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2021-02-15",
+   "label": "SEO · MLRO"
+  },
+  {
+   "id": "ez",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900220",
+   "target": "F900109",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2014-07-01",
+   "label": "SEO"
+  },
+  {
+   "id": "e10",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900221",
+   "target": "F900109",
+   "functions": [
+    "Compliance Officer",
+    "Money Laundering Reporting Officer"
+   ],
+   "status": "current",
+   "from": "2016-09-20",
+   "label": "CO · MLRO"
+  },
+  {
+   "id": "e11",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900221",
+   "target": "F900110",
+   "functions": [
+    "Compliance Officer"
+   ],
+   "status": "withdrawn",
+   "from": "2017-08-18",
+   "to": "2023-02-01",
+   "label": "CO"
+  },
+  {
+   "id": "e12",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900222",
+   "target": "F900110",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2017-08-18",
+   "label": "SEO"
+  },
+  {
+   "id": "e13",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900223",
+   "target": "F900110",
+   "functions": [
+    "Finance Officer"
+   ],
+   "status": "current",
+   "from": "2023-03-02",
+   "label": "FO"
+  },
+  {
+   "id": "e14",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900223",
+   "target": "F900112",
+   "functions": [
+    "Finance Officer"
+   ],
+   "status": "current",
+   "from": "2022-05-26",
+   "label": "FO"
+  },
+  {
+   "id": "e15",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900224",
+   "target": "F900110",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2017-08-18",
+   "label": "LD"
+  },
+  {
+   "id": "e16",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900224",
+   "target": "F900111",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "withdrawn",
+   "from": "2014-03-09",
+   "to": "2022-09-21",
+   "label": "LD"
+  },
+  {
+   "id": "e17",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900225",
+   "target": "F900111",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "withdrawn",
+   "from": "2014-03-09",
+   "to": "2022-09-21",
+   "label": "SEO"
+  },
+  {
+   "id": "e18",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900226",
+   "target": "F900112",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2022-05-26",
+   "label": "SEO"
+  },
+  {
+   "id": "e19",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900227",
+   "target": "F900103",
+   "functions": [
+    "Senior Executive Officer"
+   ],
+   "status": "current",
+   "from": "2020-01-19",
+   "label": "SEO"
+  },
+  {
+   "id": "e1a",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900228",
+   "target": "F900101",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "withdrawn",
+   "from": "2016-03-14",
+   "to": "2020-06-30",
+   "label": "LD"
+  },
+  {
+   "id": "e1b",
+   "type": "HOLDS_ROLE_AT",
+   "source": "I900228",
+   "target": "F900104",
+   "functions": [
+    "Licensed Director"
+   ],
+   "status": "current",
+   "from": "2020-07-01",
+   "label": "LD"
+  },
+  {
+   "id": "e1c",
+   "type": "MANAGES_FUND",
+   "source": "F900101",
+   "target": "C900301",
+   "label": "manages"
+  },
+  {
+   "id": "e1d",
+   "type": "MANAGES_FUND",
+   "source": "F900102",
+   "target": "C900302",
+   "label": "manages"
+  },
+  {
+   "id": "e1e",
+   "type": "MANAGES_FUND",
+   "source": "F900102",
+   "target": "C900302A",
+   "label": "manages"
+  },
+  {
+   "id": "e1f",
+   "type": "HAS_SUB_FUND",
+   "source": "C900302",
+   "target": "C900302A",
+   "label": "sub-fund"
+  },
+  {
+   "id": "e1g",
+   "type": "MANAGES_FUND",
+   "source": "F900102",
+   "target": "C900302B",
+   "label": "manages"
+  },
+  {
+   "id": "e1h",
+   "type": "HAS_SUB_FUND",
+   "source": "C900302",
+   "target": "C900302B",
+   "label": "sub-fund"
+  },
+  {
+   "id": "e1i",
+   "type": "MANAGES_FUND",
+   "source": "F900102",
+   "target": "C900302C",
+   "label": "manages"
+  },
+  {
+   "id": "e1j",
+   "type": "HAS_SUB_FUND",
+   "source": "C900302",
+   "target": "C900302C",
+   "label": "sub-fund"
+  },
+  {
+   "id": "e1k",
+   "type": "MANAGES_FUND",
+   "source": "F900102",
+   "target": "C900303",
+   "label": "manages"
+  },
+  {
+   "id": "e1l",
+   "type": "MANAGES_FUND",
+   "source": "F900110",
+   "target": "C900304",
+   "label": "manages"
+  },
+  {
+   "id": "e1m",
+   "type": "MANAGES_FUND",
+   "source": "X-pelican-point-investments-ltd",
+   "target": "C900305",
+   "label": "manages"
+  },
+  {
+   "id": "e1n",
+   "type": "APPOINTED_AGENT",
+   "source": "X-gulf-example-bank-pjsc",
+   "target": "C900302A",
+   "label": "appointed agent"
+  },
+  {
+   "id": "e1o",
+   "type": "MANAGES_FUND",
+   "source": "F900104",
+   "target": "PF-900002",
+   "label": "manages"
+  },
+  {
+   "id": "e1p",
+   "type": "APPOINTED_AGENT",
+   "source": "F900105",
+   "target": "PF-900002",
+   "label": "appointed agent"
+  },
+  {
+   "id": "e1q",
+   "type": "MANAGES_FUND",
+   "source": "X-northgate-capital-adgm-ltd",
+   "target": "PF-900003",
+   "label": "manages"
+  },
+  {
+   "id": "e1r",
+   "type": "APPOINTED_AGENT",
+   "source": "F900105",
+   "target": "PF-900003",
+   "label": "appointed agent"
+  },
+  {
+   "id": "e1s",
+   "type": "RELATED_ENTITY",
+   "source": "P-dn-sample-2022-07",
+   "target": "I900225",
+   "basis": "register reference",
+   "label": "same person (ref)"
+  },
+  {
+   "id": "e1t",
+   "type": "RELATED_ENTITY",
+   "source": "P-dn-sample-2022-07",
+   "target": "F900111",
+   "basis": "decision notice",
+   "label": "named in notice"
+  },
+  {
+   "id": "e1u",
+   "type": "RELATED_ENTITY",
+   "source": "P-dn-sample-2024-02",
+   "target": "F900111",
+   "basis": "decision notice",
+   "label": "named in notice"
+  },
+  {
+   "id": "e1v",
+   "type": "RELATED_ENTITY",
+   "source": "F900101",
+   "target": "F900102",
+   "basis": "shared officers",
+   "count": 2,
+   "current": 1,
+   "via": [
+    "I900201",
+    "I900203"
+   ],
+   "label": "2 shared officers",
+   "derived": true
+  },
+  {
+   "id": "e1w",
+   "type": "RELATED_ENTITY",
+   "source": "F900101",
+   "target": "F900103",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "I900201"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e1x",
+   "type": "RELATED_ENTITY",
+   "source": "F900102",
+   "target": "F900103",
+   "basis": "shared officers",
+   "count": 3,
+   "current": 3,
+   "via": [
+    "I900201",
+    "I900202",
+    "I900204"
+   ],
+   "label": "3 shared officers",
+   "derived": true
+  },
+  {
+   "id": "e1y",
+   "type": "RELATED_ENTITY",
+   "source": "F900101",
+   "target": "F900104",
+   "basis": "shared officers",
+   "count": 2,
+   "current": 0,
+   "via": [
+    "I900207",
+    "I900228"
+   ],
+   "label": "2 shared officers",
+   "derived": true
+  },
+  {
+   "id": "e1z",
+   "type": "RELATED_ENTITY",
+   "source": "F900104",
+   "target": "F900111",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 0,
+   "via": [
+    "I900208"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e20",
+   "type": "RELATED_ENTITY",
+   "source": "F900104",
+   "target": "F900110",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "I900210"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e21",
+   "type": "RELATED_ENTITY",
+   "source": "F900105",
+   "target": "F900106",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "I900214"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e22",
+   "type": "RELATED_ENTITY",
+   "source": "F900105",
+   "target": "F900109",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "I900214"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e23",
+   "type": "RELATED_ENTITY",
+   "source": "F900106",
+   "target": "F900109",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "I900214"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e24",
+   "type": "RELATED_ENTITY",
+   "source": "F900106",
+   "target": "F900112",
+   "basis": "shared officers",
+   "count": 2,
+   "current": 2,
+   "via": [
+    "I900215",
+    "I900216"
+   ],
+   "label": "2 shared officers",
+   "derived": true
+  },
+  {
+   "id": "e25",
+   "type": "RELATED_ENTITY",
+   "source": "F900109",
+   "target": "F900110",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 0,
+   "via": [
+    "I900221"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e26",
+   "type": "RELATED_ENTITY",
+   "source": "F900110",
+   "target": "F900112",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "I900223"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e27",
+   "type": "RELATED_ENTITY",
+   "source": "F900110",
+   "target": "F900111",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 0,
+   "via": [
+    "I900224"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e28",
+   "type": "SHARED_ADDRESS",
+   "source": "F900102",
+   "target": "F900103",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e29",
+   "type": "SHARED_ADDRESS",
+   "source": "F900108",
+   "target": "F900110",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e2a",
+   "type": "SHARED_ADDRESS",
+   "source": "F900108",
+   "target": "F900112",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e2b",
+   "type": "SHARED_ADDRESS",
+   "source": "F900110",
+   "target": "F900112",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  }
+ ]
+}

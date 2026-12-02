@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DFSA Network Explorer</title>
+<meta name="description" content="Explore firms, Authorised Individuals, funds and their relationships from the DFSA Public Register as an interactive network.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="9" y="9" width="8" height="8" rx="2" fill="currentColor"/><circle cx="4" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="5" r="2.6" fill="#b8f5d0" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="21" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="21" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 7l3.5 3M20 7l-3.5 3M20 19l-3.5-3M6 19l3.5-3" stroke="currentColor" stroke-width="1.6"/></svg><span>DFSA Network</span></div>
+ <div class="search" id="search">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <input id="q" placeholder="Search firm, individual, fund or reference (F…, I…, C…)" autocomplete="off" aria-label="Search the register" role="combobox" aria-expanded="false" aria-controls="results">
+  <kbd class="hk">/</kbd>
+  <div id="results" role="listbox"></div>
+ </div>
+ <div class="seg" role="group" aria-label="Layout">
+  <button data-lay="force" title="Organic (1)">Organic</button><button data-lay="tree" title="Tree (2)">Tree</button><button data-lay="radial" title="Radial around focus (3)">Radial</button>
+ </div>
+ <span class="sp"></span>
+ <button class="ib" id="bFilters" title="Filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Filters</span><i class="dot" id="fDot"></i></button>
+ <button class="ib" id="bBridges" title="Highlight bridge nodes (B)"><svg viewBox="0 0 24 24"><path d="M3 17c4-8 14-8 18 0M7 17v-3M12 17v-5M17 17v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Bridges</span></button>
+ <button class="ib" id="bPath" title="Shortest path between two nodes (P, or Shift+click)"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5" fill="currentColor"/><circle cx="19" cy="6" r="2.5" fill="currentColor"/><path d="M7 17c6-1 3-9 10-10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg><span class="lbl">Path</span></button>
+ <button class="ib" id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ib" id="bRedo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ib" id="bData" title="Data, import and export"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 6v12c0 1.5 3 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="lbl">Data</span></button>
+ <button class="ib" id="bHelp" title="Help (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.1-1.5 2.2M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</header>
+
+<main id="stage">
+ <svg id="cv" aria-label="Register network diagram">
+  <defs>
+   <marker id="mK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker>
+   <marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mg"/></marker>
+   <marker id="mT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mt"/></marker>
+   <marker id="mP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mp"/></marker>
+   <marker id="mR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mr"/></marker>
+  </defs>
+  <g id="vp"><g id="ge"></g><g id="gl"></g><g id="gn"></g></g>
+ </svg>
+ <div class="float" id="empty"></div>
+ <div class="float" id="pathCard"></div>
+ <div class="float" id="mode"></div>
+ <div class="float" id="legend"></div>
+ <div class="float" id="zoom">
+  <button class="ib" id="zOut" title="Zoom out (-)"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="ib" id="zIn" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="ib" id="zFit" title="Fit to view (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Fit</span></button>
+  <button class="ib" id="zCenter" title="Centre on exploded node (G)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Centre</span></button>
+ </div>
+ <aside class="sheet" id="insp" aria-label="Entity details"></aside>
+ <aside class="pop" id="filters" aria-label="Filters"></aside>
+ <aside class="pop" id="bridgePop" aria-label="Bridge nodes"></aside>
+ <div id="toast" role="status"></div>
+</main>
+<footer class="foot" id="foot"></footer>
+
+<div class="menu" id="menu"></div>
+<div id="modal"><div class="card" id="card"></div></div>
+<input type="file" id="fileIn" accept=".json,.csv,.txt,application/json,text/csv" hidden>
+
+<script src="js/dfsa-normalize.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+{
+ "sample": true,
+ "notes": "Fictitious raw records in the scraper output format",
+ "firms": [
+  {
+   "ref": "F900101",
+   "name": "Falconridge Capital (DIFC) Limited",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "14-Mar-2016",
+   "address": "Level 12, Lattice Tower, DIFC, PO Box 900100, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients"
+   ],
+   "activities": [
+    "Managing a Collective Investment Fund",
+    "Advising on Financial Products",
+    "Arranging Deals in Investments"
+   ]
+  },
+  {
+   "ref": "F900102",
+   "name": "Saffron Dune Asset Management Ltd",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "02-Sep-2018",
+   "address": "Office 704, Saffron Court, DIFC, PO Box 900200, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients",
+    "Retail Clients"
+   ],
+   "activities": [
+    "Managing a Collective Investment Fund",
+    "Managing Assets",
+    "Providing Custody"
+   ]
+  },
+  {
+   "ref": "F900103",
+   "name": "Saffron Dune Advisory Ltd",
+   "legalStatus": "DIFC Company",
+   "firmType": "Authorised Firm",
+   "licensedOn": "19-Jan-2020",
+   "address": "Office 704, Saffron Court, DIFC, PO Box 900200, Dubai, UAE",
+   "endorsements": [
+    "Professional Clients"
+   ],
+   "activities": [
+    "Advising on Financial Products",
+    "Arranging Credit or Advising on Credit"
+   ]
+  }
+ ],
+ "individuals": [
+  {
+   "ref": "I900201",
+   "name": "Ms Leila Haddad-Morton",
+   "roles": [
+    {
+     "firmRef": "F900101",
+     "functions": [
+      "Licensed Director"
+     ],
+     "from": "14-Mar-2016",
+     "to": "",
+     "status": "Authorised Individuals"
+    },
+    {
+     "firmRef": "F900102",
+     "functions": [
+      "Licensed Director"
+     ],
+     "from": "02-Sep-2018",
+     "to": "",
+     "status": "Authorised Individuals"
+    },
+    {
+     "firmRef": "F900103",
+     "functions": [
+      "Licensed Director"
+     ],
+     "from": "19-Jan-2020",
+     "to": "",
+     "status": "Authorised Individuals"
+    }
+   ]
+  },
+  {
+   "ref": "I900202",
+   "name": "Mr Daniel Okafor",
+   "roles": [
+    {
+     "firmRef": "F900102",
+     "functions": [
+      "Senior Executive Officer",
+      "Licensed Director"
+     ],
+     "from": "02-Sep-2018",
+     "to": "",
+     "status": "Authorised Individuals"
+    },
+    {
+     "firmRef": "F900103",
+     "functions": [
+      "Licensed Director"
+     ],
+     "from": "19-Jan-2020",
+     "to": "",
+     "status": "Authorised Individuals"
+    }
+   ]
+  },
+  {
+   "ref": "I900203",
+   "name": "Mr Rohan Mehta",
+   "roles": [
+    {
+     "firmRef": "F900102",
+     "functions": [
+      "Finance Officer",
+      "Senior Manager"
+     ],
+     "from": "10-Jan-2023",
+     "to": "",
+     "status": "Authorised Individuals"
+    },
+    {
+     "firmRef": "F900101",
+     "functions": [
+      "Finance Officer"
+     ],
+     "from": "01-May-2019",
+     "to": "31-Dec-2022",
+     "status": "Authorised Individuals (Withdrawn)"
+    }
+   ]
+  },
+  {
+   "ref": "I900204",
+   "name": "Ms Sara Lindqvist",
+   "roles": [
+    {
+     "firmRef": "F900102",
+     "functions": [
+      "Compliance Officer",
+      "Money Laundering Reporting Officer"
+     ],
+     "from": "02-Sep-2018",
+     "to": "",
+     "status": "Authorised Individuals"
+    },
+    {
+     "firmRef": "F900103",
+     "functions": [
+      "Compliance Officer",
+      "Money Laundering Reporting Officer"
+     ],
+     "from": "19-Jan-2020",
+     "to": "",
+     "status": "Authorised Individuals"
+    }
+   ]
+  },
+  {
+   "ref": "I900205",
+   "name": "Mr Omar Al Nuaimi",
+   "roles": [
+    {
+     "firmRef": "F900101",
+     "functions": [
+      "Senior Executive Officer"
+     ],
+     "from": "14-Mar-2016",
+     "to": "",
+     "status": "Authorised Individuals"
+    }
+   ]
+  }
+ ],
+ "funds": [
+  {
+   "ref": "C900301",
+   "name": "Falconridge Real Assets Fund (CEIC) Limited",
+   "fundType": "Registered Fund",
+   "category": "Exempt Fund",
+   "managerRef": "F900101",
+   "registeredOn": "20-Oct-2017"
+  },
+  {
+   "ref": "C900302",
+   "name": "Saffron Dune Umbrella Fund PCC",
+   "fundType": "Registered Fund",
+   "category": "Public Fund",
+   "managerRef": "F900102",
+   "registeredOn": "15-Jan-2019"
+  }
+ ]
+}
