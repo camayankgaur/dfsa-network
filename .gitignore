@@ -1,0 +1,5 @@
+node_modules/
+.cache/
+public/data/*.previous.json
+public/data/dfsa-graph.test.json
+.DS_Store
