@@ -127,3 +127,19 @@ test('live listing rows carry firm type', () => {
   assert.equal(r.total, 1274); assert.equal(r.links.length, 2);
   assert.deepEqual(r.rows.map(x => x.cols[2]), ['DNFBP', 'Authorised Firms']);
 });
+
+/* ---- Excel export ---- */
+import { buildWorkbook } from '../scripts/export-excel.mjs';
+test('Excel workbook from the sample dataset', async () => {
+  const g = JSON.parse(readFileSync(new URL('../public/data/dfsa-sample.json', import.meta.url), 'utf8'));
+  const wb = buildWorkbook(g);
+  const names = wb.worksheets.map(w => w.name);
+  for (const s of ['About', 'Firms', 'Individuals', 'Roles', 'Funds', 'Prohibited-Restricted', 'Notices', 'Bridges', 'Shared officers (derived)', 'Shared address (derived)']) assert.ok(names.includes(s), s);
+  assert.equal(wb.getWorksheet('Firms').rowCount - 1, g.nodes.filter(n => n.type === 'firm').length);
+  assert.equal(wb.getWorksheet('Roles').rowCount - 1, g.edges.filter(e => e.type === 'HOLDS_ROLE_AT').length);
+  const buf = await wb.xlsx.writeBuffer(); assert.ok(buf.byteLength > 5000);
+});
+test('prohibited: an empty last page never yields header rows as people', () => {
+  const html = '<html><body><div class="table-row"><div class="col">Date of restriction / prohibition</div><div class="col">Name</div><div class="col">Status of restriction / prohibition (ongoing / past)</div></div></body></html>';
+  assert.equal(parseProhibited(html, B + '/public-register/prohibited-individuals?page=5').length, 0);
+});
