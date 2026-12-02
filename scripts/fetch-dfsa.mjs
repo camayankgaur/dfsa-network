@@ -2,11 +2,12 @@
 // Fetches the DFSA Public Register and writes public/data/dfsa-graph.json.
 //
 //   node scripts/fetch-dfsa.mjs [options]
-//     --delay 1500          ms between requests (default 1500; keep it polite)
+//     --delay 1200          ms between requests (default 1200; keep it polite)
 //     --limit N             max profiles per category (for testing)
 //     --only firm,fund      categories: firm,individual,fund,passported_fund,prohibited
 //     --skip-individuals    don't open individual profiles (faster; roles then come from
 //                           firm pages only and have no function names)
+//     --all-individuals     also open profiles of withdrawn individuals (~11,000 pages instead of ~4,200)
 //     --cache-hours 20      reuse cached pages younger than this (resume after a failure)
 //     --debug-html          also copy fetched pages to .cache/debug/ for inspecting markup
 //     --out path            output file (default public/data/dfsa-graph.json)
@@ -26,7 +27,7 @@ import N from './lib/normalize.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) => { if (x.startsWith('--')) a.push([x.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]); return a }, []));
 const BASE = args.base || 'https://www.dfsa.ae';
-const delay = +(args.delay || 1500);
+const delay = +(args.delay || 1200);
 const limit = args.limit ? +args.limit : Infinity;
 const only = new Set(String(args.only || 'firm,individual,fund,passported_fund,prohibited').split(','));
 const out = resolve(root, args.out || 'public/data/dfsa-graph.json');
@@ -57,29 +58,42 @@ async function fromSitemap() {
   return found;
 }
 
-async function fromListing(kind) {
-  // The register lists 10 entries per page at <listing>?page=N (infinite scroll in the browser).
-  // Walk pages until two in a row add nothing new, or we pass the advertised total.
-  const start = new URL(LISTINGS[kind], BASE).href;
-  const found = new Set(), types = new Map(), prohibitedRows = [];
+// The register caps every listing at 100 pages (1,000 results) and its default view hides
+// withdrawn records. Keyword search matches reference numbers, so we split each register by
+// reference prefix (F0…, I00…, C0…) and narrow a prefix further whenever it hits the cap.
+const REF_PREFIX = { firm: 'F0', individual: 'I0', fund: 'C0' };
+const CAP = 990;
+async function crawlQuery(kind, keywords, acc) {
+  const base = new URL(LISTINGS[kind], BASE);
+  if (keywords) base.searchParams.set('keywords', keywords);
   let total = null, empty = 0;
-  for (let p = 1; p <= maxListingPages; p++) {
-    const u = p === 1 ? start : `${start}?page=${p}`;
-    let html; try { html = await page(u) } catch (e) { log(`  page ${p}: ${e.message}`); if (++empty >= 2) break; continue }
+  for (let p = 1; p <= 101; p++) {
+    const u = new URL(base); if (p > 1) u.searchParams.set('page', p);
+    let html; try { html = await page(u.href) } catch (e) { log(`  ${u.search}: ${e.message}`); if (++empty >= 2) break; continue }
     if (!html) { if (++empty >= 2) break; continue }
-    const r = parseListing(html, u);
-    if (total == null) total = r.total;
-    const before = found.size + prohibitedRows.length;
-    r.links.filter(l => kindOf(l) === kind).forEach(l => found.add(l));
-    for (const row of r.rows) if (row.url && kindOf(row.url) === kind) types.set(row.url, row.cols[row.cols.length - 1] || '');
-    if (kind === 'prohibited') for (const row of parseProhibited(html, u)) if (!prohibitedRows.some(q => q.name === row.name && q.date === row.date)) prohibitedRows.push(row);
-    const added = found.size + prohibitedRows.length - before;
-    if (!added) { if (++empty >= 2) break } else empty = 0;
-    if (isFinite(limit) && kind !== 'prohibited' && found.size >= limit) break;
-    if (total && p >= Math.ceil(total / 10) + 2) break;
-    if (p % 10 === 0) log(`  ${kind}: ${p} listing pages, ${found.size + prohibitedRows.length} entries${total ? ' of ' + total : ''}`);
+    const r = parseListing(html, u.href);
+    if (p === 1) { total = r.total; if (keywords && total != null && total > CAP) return { total, capped: true } }
+    const before = acc.found.size + acc.prohibited.length;
+    r.links.filter(l => kindOf(l) === kind).forEach(l => acc.found.add(l));
+    for (const row of r.rows) if (row.url && kindOf(row.url) === kind) acc.rows.set(row.url, row.cols);
+    if (kind === 'prohibited') for (const row of parseProhibited(html, u.href)) if (!acc.prohibited.some(q => q.name === row.name && q.date === row.date)) acc.prohibited.push(row);
+    if (acc.found.size + acc.prohibited.length === before) { if (++empty >= 2) break } else empty = 0;
+    if (isFinite(limit) && kind !== 'prohibited' && acc.found.size >= limit) break;
+    if (total != null && p >= Math.ceil(total / 10)) break;
   }
-  return { found, total, prohibitedRows, types };
+  return { total, capped: false };
+}
+async function partition(kind, prefix, acc, depth = 0) {
+  if (isFinite(limit) && acc.found.size >= limit) return;
+  const r = await crawlQuery(kind, prefix, acc);
+  if (r.capped && depth < 4) { for (const d of '0123456789') await partition(kind, prefix + d, acc, depth + 1); return }
+  if (r.total) log(`  ${kind} ${prefix}: ${r.total} → ${acc.found.size} so far`);
+}
+async function fromListing(kind) {
+  const acc = { found: new Set(), rows: new Map(), prohibited: [] };
+  const first = await crawlQuery(kind, '', acc);              // default view (current records)
+  if (REF_PREFIX[kind] && !(isFinite(limit) && acc.found.size >= limit)) await partition(kind, REF_PREFIX[kind], acc); // full register incl. withdrawn
+  return { found: acc.found, total: first.total, prohibitedRows: acc.prohibited, rows: acc.rows };
 }
 
 async function main() {
@@ -91,13 +105,14 @@ async function main() {
   log('Discovering profiles from sitemap…');
   for (const u of await fromSitemap()) { const k = kindOf(u); if (k && only.has(k)) urls[k].add(u) }
   const raw = { firms: [], individuals: [], funds: [], passportedFunds: [], prohibited: [] };
-  const totals = {}, listingTypes = new Map();
+  const totals = {}, listingRows = new Map();
+  const listingType = u => { const c = listingRows.get(u); return c ? c[c.length - 1] || '' : '' };
   for (const kind of Object.keys(urls)) {
     if (!only.has(kind)) continue;
     log(`Listing ${kind}…`);
     try {
       const r = await fromListing(kind);
-      r.found.forEach(u => urls[kind].add(u)); totals[kind] = r.total; r.types.forEach((v, k) => listingTypes.set(k, v));
+      r.found.forEach(u => urls[kind].add(u)); totals[kind] = r.total; r.rows.forEach((v, k) => listingRows.set(k, v));
       if (kind === 'prohibited') raw.prohibited.push(...r.prohibitedRows);
     } catch (e) { log(`  listing failed: ${e.message}`) }
     log(`  ${urls[kind].size} ${kind} profile URLs${totals[kind] ? ' (register says ' + totals[kind] + ')' : ''}`);
@@ -107,15 +122,24 @@ async function main() {
   const failures = [];
   for (const kind of Object.keys(urls)) {
     if (!only.has(kind) || (kind === 'individual' && args['skip-individuals'])) continue;
-    const list = [...urls[kind]].sort().slice(0, limit);
+    let list = [...urls[kind]].sort();
+    if (kind === 'individual' && !args['all-individuals']) {
+      // withdrawn individuals: keep the listing record (name, ref, status); their firm links come from firm pages
+      const skip = list.filter(u => /withdrawn/i.test(listingType(u)));
+      for (const u of skip) { const c = listingRows.get(u) || []; const ref = c.find(x => /^I\d{5,7}$/i.test(x)) || ''; raw.individuals.push({ kind: 'individual', ref, name: c[0] || '', status: 'Authorised Individuals (Withdrawn)', url: u }) }
+      list = list.filter(u => !/withdrawn/i.test(listingType(u)));
+      log(`  ${skip.length} withdrawn individuals recorded from the listing (use --all-individuals to open their profiles)`);
+    }
+    list = list.slice(0, limit);
     log(`Fetching ${list.length} ${kind} profiles…`);
     let n = 0;
     for (const u of list) {
       try {
         const html = await page(u); if (!html) { failures.push([u, '404']); continue }
         const rec = parsers[kind](html, u);
-        if (rec && kind === 'firm' && !rec.firmType && listingTypes.get(u)) rec.firmType = listingTypes.get(u);
-        if (rec && kind === 'fund' && !rec.fundType && listingTypes.get(u)) rec.fundType = listingTypes.get(u);
+        const lt = listingType(u);
+        if (rec && kind === 'firm') { if (!rec.firmType && lt) rec.firmType = lt.replace(/\s*\(withdrawn\)/i, ''); if (/withdrawn/i.test(lt)) rec.status = 'Withdrawn' }
+        if (rec && kind === 'fund' && !rec.fundType && lt) rec.fundType = lt;
         if (rec && (rec.name || rec.ref)) bucket[kind].push(rec); else failures.push([u, 'no name/ref parsed']);
       } catch (e) { failures.push([u, e.message]) }
       if (++n % 25 === 0) log(`  ${kind}: ${n}/${list.length} (${client.count} requests, ${Math.round((Date.now() - t0) / 60000)} min)`);
