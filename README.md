@@ -1,10 +1,10 @@
-# DFSA Network Explorer
+# DFSA · DIFC Network Explorer
 
-An interactive network map of the **DFSA Public Register**: firms, Authorised Individuals, funds, passported funds, prohibited and restricted individuals, and the relationships between them. You search for an entity to place a seed, then **explode** it hop by hop. A firm opens into its officers and funds, and each officer opens into every other firm where they hold or held a function. The layout recalculates automatically as you go.
+An interactive network map of the **DFSA Public Register**: firms, Authorised Individuals, funds, passported funds, prohibited and restricted individuals, and the relationships between them. It also covers the **DIFC Public Register**: DIFC entities with their directors, shareholders, secretaries and former officers. A **DFSA · Both · DIFC** switch shows either register on its own or both combined, with cross-register links. You search for an entity to place a seed, then **explode** it hop by hop. A firm opens into its officers and funds, and each officer opens into every other firm where they hold or held a function. The layout recalculates automatically as you go.
 
 It is a static site with no server and no build step, ready for GitHub Pages. A scheduled GitHub Action refreshes the dataset from the register each week.
 
-> **Data notice.** Data comes from the public DFSA Register (https://www.dfsa.ae/public-register/) and is shown for research and visualisation only. It is not an official record. Derived links (shared officers, shared addresses) are inferred and can be wrong. Always check the official entry, which each node links to.
+> **Data notice.** Data comes from the public DFSA Register (https://www.dfsa.ae/public-register/) and the DIFC Public Register (https://www.difc.com/business/public-register). It is shown for research and visualisation only. It is not an official record. Derived links (shared officers, shared addresses) are inferred and can be wrong. Always check the official entry, which each node links to.
 
 ---
 
@@ -112,6 +112,34 @@ Derived edges are recomputed whenever data is loaded, so imported data gets them
 
 **Prohibited and restricted individuals** are linked to an individual record **only by DFSA reference number**, never by name alone. A name match is not good enough evidence to connect a named person to a prohibition.
 
+## DIFC Public Register
+
+The DIFC register is integrated as a second register in the same network.
+
+- **Node types:**
+  - `difc_entity` (badge **DE**): a DIFC entity keyed by its registered number.
+  - `difc_person` (badge **DP**): a person named on an entity.
+  - `difc_person` with `corporate: true` (badge **CO**): a company named as an officer or shareholder that isn't itself in the dataset.
+- **Edges:** `DIFC_ROLE` links a person or company to an entity, with roles (Director, Shareholder, Secretary and others) and a current or former status.
+- **Corporate holders:** a corporate shareholder or secretary that is itself a DIFC entity or a DFSA firm links to that node directly.
+- **Cross-register links (derived; shown in the *Both* view):**
+  - `SAME_ENTITY` joins a DIFC entity to a DFSA firm. It is drawn only when their normalised names or trading names match exactly **and** only one DFSA firm fits. A `dfsa_ref` column in a CSV forces the link.
+  - `SAME_PERSON` joins a DIFC director to a DFSA Authorised Individual. It needs **both** the same name **and** that director sitting on the DIFC entity that matched the person's DFSA firm. A shared name on its own never creates a link.
+- **Views:** the toolbar switch (or **V**) changes the register shown. Search, explode, bridges, paths and the Excel export all follow it.
+
+### Getting DIFC data
+
+There is **no automatic DIFC scraper**. The register page loads its data from `difc.com/api/…`, and the site's `robots.txt` disallows `/api/` for crawlers. The company pages are rendered from that same API. DIFC data is therefore added from what you open yourself:
+
+1. **Capture tool.** In the app choose **Data › DIFC capture tool**. On the page that opens (`difc-capture.html`), drag the bookmark to your bookmarks bar, then click it while browsing the DIFC register.
+   - It records the search results you load and the company pages you open, including officers.
+   - It downloads `difc-records-YYYY-MM-DD.json`.
+   - It never requests anything on its own.
+2. **Paste a page.** On a DIFC company page press Ctrl/⌘+A, then Ctrl/⌘+C, then paste it into **Data › Paste a DIFC company page**.
+3. **CSV.** Use columns `registered_number, name, status, category, type_of_license, legal_structure, address, activities, directors, shareholders, secretaries, former_directors, officers, dfsa_ref`. See `public/data/examples/difc-records-example.csv`.
+
+Records added in the app stay in your browser and are merged over the published data. To publish them for everyone, upload the file to **`data/difc/`** in the repository (see `data/difc/README.md`). The **Build site** workflow then rebuilds the site and the workbooks within a few minutes. The weekly DFSA refresh also includes everything in `data/difc/`.
+
 ## Loading your own data in the app
 
 Use **Data › Load file** or **Data › Paste records**. The app accepts:
@@ -120,30 +148,43 @@ Use **Data › Load file** or **Data › Paste records**. The app accepts:
 - raw records: `{ "firms": [...], "individuals": [...], "funds": [...], "passportedFunds": [...], "prohibited": [...] }`. See `public/data/examples/raw-records-example.json`;
 - a CSV export. Each row can be an entity and/or a role. Recognised columns are `type, ref, name, firm_ref, firm_name, functions, status, effective_date, withdrawal_date, address, firm_type, legal_status, endorsements, fund_manager, appointed_agent, parent_ref, fund_category`. Use `;` to separate several functions. See `public/data/examples/register-export-example.csv`.
 
-Uploaded data stays in your browser (in localStorage when it fits). Choose **Data › Use published register data** to switch back.
+Uploaded data stays in your browser (in localStorage when it fits). Choose **Data › Use published register data** to switch back. DIFC records (capture files, DIFC CSV, pasted DIFC pages) are recognised automatically and *added* to the current network instead of replacing it.
 
 ## Excel export
 
 There are two ways to get the data into Excel:
 
-1. **Full register workbook.** Choose **Data › Download full register workbook (.xlsx)** in the app, or open `https://<user>.github.io/<repo>/data/dfsa-register.xlsx` directly.
-   - It is rebuilt by `npm run build` every time the dataset refreshes, including the weekly GitHub Action.
-   - Sheets: About · Firms · Individuals · Roles · Funds · Prohibited-Restricted · Notices · Bridges · Shared officers (derived) · Shared address (derived).
+1. **Register workbooks: DFSA, DIFC or both.** Under **Data › Excel workbook**, choose *DFSA register*, *DIFC register* or *DFSA + DIFC combined*. You can also open the files directly:
+
+   | Workbook | URL |
+   |---|---|
+   | DFSA | `https://<user>.github.io/<repo>/data/dfsa-register.xlsx` |
+   | DIFC | `https://<user>.github.io/<repo>/data/difc-register.xlsx` |
+   | Combined | `https://<user>.github.io/<repo>/data/dfsa-difc-register.xlsx` |
+
+   - All three are rebuilt by `npm run build` on every data refresh and every upload to `data/difc/`.
+   - DFSA sheets: About · Firms · Individuals · Roles · Funds · Prohibited-Restricted · Notices · Bridges · Shared officers (derived) · Shared address (derived).
+   - DIFC sheets: DIFC Entities · DIFC Officers · DIFC Bridges · DIFC Shared (derived).
+   - The combined workbook has both sets plus **DFSA-DIFC Links**: same-entity matches, likely-same people, and DFSA firms named as DIFC officers or shareholders.
+   - If you have added DIFC records in your browser, the DIFC and combined workbooks are generated in the browser so they include them.
    - Every sheet has a frozen header and filters. Dates are real Excel dates, withdrawn rows are greyed out, and each row links to its official register entry or decision notice.
 2. **Export current view to Excel** (**Data** menu). This saves exactly what is on the canvas, with your filters applied, as an *Entities* sheet and a *Relationships* sheet, plus an *About* sheet that records the filters. It runs in the browser and loads the SheetJS library from jsDelivr the first time you use it.
 
 From the command line:
 
 ```bash
-npm run excel                                   # live dataset (or sample) → docs/data/dfsa-register.xlsx
-node scripts/export-excel.mjs my-graph.json out.xlsx
+npm run excel                                           # both registers → docs/data/dfsa-difc-register.xlsx
+npm run excel -- --register dfsa                        # DFSA only    → docs/data/dfsa-register.xlsx
+npm run excel -- --register difc                        # DIFC only    → docs/data/difc-register.xlsx
+node scripts/export-excel.mjs --register both my-graph.json out.xlsx
 ```
 
 ## Using the explorer
 
 | Action | How |
 |---|---|
-| Seed | Search by name, trading name or reference (`/` to focus). **Enter** adds the entity; **Shift+Enter** adds it and explodes it. A link such as `…/#F006541` opens straight on that entity. |
+| Registers | **DFSA · Both · DIFC** switch in the toolbar, or **V** to cycle. Each register on its own, or combined with the DFSA ↔ DIFC links. |
+| Seed | Search by name, trading name, reference or DIFC registered number (`/` to focus). **Enter** adds the entity; **Shift+Enter** adds it and explodes it. A link such as `…/#F006541` opens straight on that entity. |
 | Explode | Double-click a node, click its mint **+N** badge, or press **E**. Firms show officers, funds and notices; individuals show every firm (current and historical); funds show their manager, agent, umbrella and sub-funds. Asks first when there are more than 40 new connections. |
 | Related firms | **R**, or the button in the panel: firms that share officers or a registered address. |
 | Collapse | **X**, or the **−** badge. Folds a branch without losing it. |
@@ -157,7 +198,8 @@ node scripts/export-excel.mjs my-graph.json out.xlsx
 ## Responsible use
 
 - **Terms of use.** Read the DFSA website's terms of use before you schedule the scraper, keep the request delay generous, and credit the DFSA wherever the output appears. The scraper respects `robots.txt` (the public-register paths are not disallowed at the time of writing).
-- **Personal data.** The register lists named individuals. A GitHub Pages site is public even when the repository is private, unless your organisation uses GitHub Enterprise Cloud's access-controlled Pages. Think about whether a public, cross-referenced copy of individuals' roles suits your purpose, and about your DIFC Data Protection Law obligations. If not, run the explorer locally or behind access control.
+- **DIFC register.** Read difc.com's terms before publishing DIFC data. This project does not crawl the DIFC register's API (its `robots.txt` disallows `/api/`); the capture tool records only pages you open.
+- **Personal data.** Both registers list named individuals. A GitHub Pages site is public even when the repository is private, unless your organisation uses GitHub Enterprise Cloud's access-controlled Pages. Think about whether a public, cross-referenced copy of individuals' roles suits your purpose, and about your DIFC Data Protection Law obligations. If not, run the explorer locally or behind access control.
 - **Accuracy.** Register pages change and parsers can misread them, and derived links are inferences. The app says so in its footer and links every node to its official entry. Keep it that way if you change the UI.
 
 ## Repository layout
@@ -165,17 +207,22 @@ node scripts/export-excel.mjs my-graph.json out.xlsx
 ```
 public/                     ← site source (edit here)
   index.html  css/app.css  js/app.js
-  js/dfsa-normalize.js      ← shared normaliser (browser + Node)
+  js/dfsa-normalize.js      ← shared normaliser (browser + Node), DFSA + DIFC
+  js/difc-parse.js          ← DIFC page / card / CSV / capture-file parser (browser + Node)
+  js/difc-capture.js  difc-capture.html   ← DIFC capture bookmarklet and its set-up page
   data/dfsa-sample.json     ← fictitious sample (npm run sample regenerates it)
   data/dfsa-graph.json      ← live dataset (written by the workflow)
   data/examples/            ← raw-record and CSV import examples
+data/difc/                  ← DIFC records merged into the published site (capture files, CSV, page text)
 docs/                       ← built site served by GitHub Pages (generated)
 scripts/
   fetch-dfsa.mjs            ← register scraper
   lib/parse.mjs  lib/http.mjs  lib/normalize.mjs
+  export-excel.mjs          ← DFSA / DIFC / combined Excel workbooks
   build.mjs  validate-graph.mjs  make-sample.mjs
 test/                       ← parser and normaliser tests (npm test)
 .github/workflows/
-  update-dfsa-data.yml      ← weekly refresh + manual dispatch
+  update-dfsa-data.yml      ← weekly DFSA refresh + manual dispatch
+  build-site.yml            ← rebuilds docs/ and the workbooks when code or data/difc/ changes
   ci.yml                    ← tests on push / PR
 ```
