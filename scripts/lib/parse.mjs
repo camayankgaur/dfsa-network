@@ -375,7 +375,7 @@ export function parseProhibited(html, pageUrl) {
     const pending = /\*/.test(name + stat);
     out.push({ kind: 'prohibited', name: name.replace(/\*/g, '').trim(), date, pendingReview: pending, status: /past/i.test(stat) ? 'Past restriction / prohibition' : 'Ongoing restriction / prohibition', restriction: 'Prohibited or restricted by the DFSA (see decision notice)', url: r.href ? abs(r.href, pageUrl) : pageUrl, decisionRef: r.href ? decodeURIComponent(r.href.split('/').pop()).replace(/\.pdf$/i, '') : '' });
   }
-  if (out.length) return out;
+  if (out.length || $('.table-row').length) return out; // live grid present (possibly an empty last page): never fall back to text parsing
   for (const t of tables($)) {
     const texts = t.cells.map(c => c.text); if (!texts[0] || /^name$/i.test(texts[0])) continue;
     const date = texts.find(x => DATE.test(x)) || '';
