@@ -1,0 +1,128 @@
+{
+ "schema": "difc-records/1",
+ "source": "https://www.difc.com/business/public-register",
+ "capturedAt": "2026-12-02",
+ "count": 2,
+ "entities": [
+  {
+   "kind": "difc_entity",
+   "regNo": "4961",
+   "name": "General Reinsurance AG",
+   "status": "Active",
+   "category": "Financial-related",
+   "activities": [
+    "Carrying out Contracts of Insurance",
+    "Effecting Contracts Of Insurance"
+   ],
+   "officers": [
+    {
+     "name": "Andrew D'Arcy",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "Charles Shamieh",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "Ulrich Pasdika",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "Frank Schmid",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "Alexander Zeller",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "Margaret McAuliffe-Novel",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "Nancy Roos",
+     "role": "Director",
+     "status": "current"
+    },
+    {
+     "name": "General Reinsurance AG",
+     "role": "Shareholder",
+     "status": "current"
+    },
+    {
+     "name": "Michael O'Dea",
+     "role": "Director",
+     "status": "former",
+     "to": "2026-03-31"
+    }
+   ],
+   "formerAddresses": [
+    "Unit OFFICE 2106-A, Level 21, Index Tower, Dubai International Financial Centre, Dubai"
+   ],
+   "dataProtection": {
+    "Data Protection Officer Appointed": "No",
+    "Personal Data Processing Operations": "Yes",
+    "Transfer Personal Data from DIFC": "Yes",
+    "Processing of special categories of personal data": "Yes",
+    "List of Jurisdictions to which Personal Data may be transferred": "Not Applicable"
+   },
+   "detail": true,
+   "source": "https://www.difc.com/business/public-register",
+   "address": "1902 Level 19, Index Tower, Dubai International Financial Centre, Dubai, United Arab Emirates",
+   "tradingName": "General Reinsurance AG (DIFC Branch)",
+   "licenseType": "Regulated",
+   "legalStructure": "Recognised Company",
+   "registeredOn": "2021-08-26",
+   "licenseValidity": "2027-08-25",
+   "dnfbp": "Not Applicable",
+   "financialYearEnd": "31st December",
+   "incorporatedIn": "Germany",
+   "dpoAppointed": "No",
+   "capturedAt": "2026-12-02"
+  },
+  {
+   "kind": "difc_entity",
+   "regNo": "2649",
+   "name": "New Time General Trading L.L.C",
+   "status": "De-registered",
+   "category": "Retail",
+   "activities": [
+    "Readymade Garments Trading",
+    "Handbags & Leather Products Trading"
+   ],
+   "officers": [
+    {
+     "name": "Rahimo Haiderali Sacoor",
+     "role": "Director",
+     "status": "former"
+    }
+   ],
+   "dataProtection": {
+    "Data Protection Officer Appointed": "No",
+    "Personal Data Processing Operations": "No",
+    "Transfer Personal Data from DIFC": "No",
+    "Processing of special categories of personal data": "No"
+   },
+   "detail": true,
+   "source": "https://www.difc.com/business/public-register",
+   "address": "Unit GA-NZ-G-015 , Level GF, Gate Avenue, Dubai International Financial Centre, Dubai, United Arab Emirates",
+   "tradingName": "Sacoor Brothers",
+   "licenseType": "Non Regulated",
+   "legalStructure": "Recognised Company",
+   "registeredOn": "2017-12-14",
+   "dissolvedOn": "2022-04-05",
+   "licenseValidity": "2021-12-13",
+   "dnfbp": "No",
+   "financialYearEnd": "31st December",
+   "dpoAppointed": "No",
+   "capturedAt": "2026-12-02"
+  }
+ ],
+ "note": "Starter records: two company pages opened on the DIFC Public Register on 2 Dec 2026. Add more files to this folder (see README.md)."
+}
