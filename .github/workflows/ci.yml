@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'public/data/dfsa-graph.json']
+    paths-ignore: ['docs/**', 'public/data/dfsa-graph.json', 'data/difc/**']
   pull_request:
 jobs:
   test:

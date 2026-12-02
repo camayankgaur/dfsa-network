@@ -65,19 +65,23 @@ jobs:
           name: dfsa-test-run
           path: public/data/dfsa-graph.test.json
 
-      - name: Validate and build site
+      - name: Validate, build site and commit
         if: ${{ inputs.limit == '' }}
         run: |
           node scripts/validate-graph.mjs public/data/dfsa-graph.json
-          node scripts/build.mjs
-
-      - name: Commit updated data
-        if: ${{ inputs.limit == '' }}
-        run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/dfsa-graph.json docs
-          if git diff --staged --quiet; then echo "No changes."; exit 0; fi
-          git commit -m "data: DFSA register refresh $(date -u +%Y-%m-%d)"
-          git pull --rebase --autostash origin main || true
-          git push
+          cp public/data/dfsa-graph.json "$RUNNER_TEMP/graph.json"
+          # docs/ is rebuilt from the latest main (code + data/difc/) so a push made during this
+          # long run is never overwritten; retried if main moves again before our push lands
+          for attempt in 1 2 3; do
+            node scripts/build.mjs
+            git add public/data/dfsa-graph.json docs
+            if git diff --staged --quiet; then echo "No changes."; exit 0; fi
+            git commit -m "data: DFSA register refresh $(date -u +%Y-%m-%d)"
+            if git push; then exit 0; fi
+            echo "main moved — rebasing onto it (attempt $attempt)"
+            git fetch origin main && git reset --hard origin/main
+            cp "$RUNNER_TEMP/graph.json" public/data/dfsa-graph.json
+          done
+          exit 1

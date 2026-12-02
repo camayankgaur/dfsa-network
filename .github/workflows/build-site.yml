@@ -1,0 +1,54 @@
+name: Build site
+
+# Rebuilds docs/ (the GitHub Pages site and the DFSA / DIFC / combined Excel workbooks) whenever
+# code or DIFC records change — e.g. after uploading a DIFC capture file to data/difc/.
+# The weekly DFSA refresh (update-dfsa-data.yml) builds the site itself.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/difc/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '!public/data/dfsa-graph.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build and commit docs/
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            node scripts/build.mjs
+            {
+              echo "### Site build"
+              node -e "const m=require('./docs/data/manifest.json');console.log('- DFSA data: '+(m.lastUpdated||'sample'));console.log('- DIFC entities: '+m.difc.entities+' from '+m.difc.files+' file(s) in data/difc/');console.log('- Workbooks: '+Object.values(m.workbooks).join(', '))"
+            } >> "$GITHUB_STEP_SUMMARY"
+            git add docs
+            if git diff --staged --quiet; then echo "Site already up to date."; exit 0; fi
+            git commit -m "site: rebuild ($(git log -1 --format=%h -- data/difc public scripts package.json))"
+            if git push; then exit 0; fi
+            echo "main moved — rebuilding on top of it (attempt $attempt)"
+            git fetch origin main && git reset --hard origin/main
+          done
+          exit 1
