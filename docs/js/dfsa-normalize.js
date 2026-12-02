@@ -10,13 +10,13 @@
 
   /* ---------- vocabulary ---------- */
   const FUNCTIONS = [
-    ['Licensed Director', 'LD', /licensed director|^director$|^ld$/i],
+    ['Licensed Director', 'LD', /licen[cs]e?d? director|^director$|^ld$/i],
     ['Senior Executive Officer', 'SEO', /senior executive officer|^seo$/i],
     ['Finance Officer', 'FO', /finance officer|^fo$/i],
     ['Compliance Officer', 'CO', /compliance officer|^co$/i],
     ['Money Laundering Reporting Officer', 'MLRO', /money laundering|^mlro$/i],
     ['Senior Manager', 'SM', /senior manager|^sm$/i],
-    ['Licensed Partner', 'LP', /licensed partner|^lp$/i],
+    ['Licensed Partner', 'LP', /licen[cs]e?d? partner|^lp$/i],
     ['Audit Principal', 'AP', /audit principal|^ap$/i],
   ];
   function canonFunction(f) {
@@ -63,6 +63,19 @@
     m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
     m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
     return s;
+  }
+  function noticeKindOf(t) {
+    t = String(t || '').replace(/[_-]+/g, ' ').toLowerCase();
+    if (/enforceable undertaking/.test(t)) return 'Enforceable Undertaking';
+    if (/settlement/.test(t)) return 'Settlement Notice';
+    if (/final notice/.test(t)) return 'Final Notice';
+    if (/decision notice|\bdn\b/.test(t)) return 'Decision Notice';
+    if (/waiver/.test(t)) return 'Waiver Notice';
+    if (/modification/.test(t)) return 'Modification Notice';
+    if (/censure/.test(t)) return 'Censure';
+    if (/restriction/.test(t)) return 'Restriction';
+    if (/\bfine\b|penalt/.test(t)) return 'Fine';
+    return '';
   }
   const isWithdrawn = s => /withdrawn|inactive|cancel|revoked|former|ceased|expired/i.test(str(s));
 
@@ -137,8 +150,13 @@
   function rebuildGraph(g, opts) {
     const meta = { lastUpdated: g.lastUpdated || opts.lastUpdated || null, source: g.source || REGISTER, sample: !!(g.sample || opts.sample), notes: g.notes || '' };
     const B = new Builder(meta);
-    for (const n of g.nodes) if (n && n.id) B.putNode({ ...n });
-    for (const e of g.edges) if (e && !e.derived && e.source && e.target) B.putEdge({ ...e });
+    for (const n of g.nodes) if (n && n.id && !(n.type === 'prohibited' && /^(name|status|date)( of)?\b/i.test(String(n.name || '')))) B.putNode({ ...n });
+    for (const e of g.edges) if (e && !e.derived && e.source && e.target) {
+      const x = { ...e }; if (Array.isArray(x.functions)) x.functions = [...new Set(x.functions.map(canonFunction).filter(Boolean))];
+      if (x.basis === 'notice') { const nt = B.nodes.get(x.target), f = B.nodes.get(x.source);
+        if (nt && f && normName(nt.name) === normName(f.name)) { const k = noticeKindOf(decodeURIComponent(String(nt.url || '').split('/').pop() || '')) || nt.noticeKind || 'Regulatory action'; nt.noticeKind = k; nt.name = k + (nt.date ? ' (' + nt.date.slice(0, 4) + ')' : ''); x.label = k.toLowerCase() } }
+      B.putEdge(x);
+    }
     return B.finish(opts);
   }
 
@@ -179,6 +197,7 @@
   };
   Builder.prototype.resolveFirm = function (ref, name, createExternal, extra) {
     ref = str(ref).toUpperCase();
+    if (!ref && name) { const m = str(name).match(/\b(F\d{6})\b/i); if (m) { ref = m[1].toUpperCase(); name = str(name).replace(m[0], '').replace(/^[\s\-–(),]+|[\s\-–(),]+$/g, '').replace(/\(\s*\)/g, '').trim() } }
     if (ref && this.nodes.has(ref)) return ref;
     if (ref && refRe.firm.test(ref)) { this.putNode({ id: ref, type: 'firm', ref, name: str(name) || ref, firmType: 'Authorised Firm', stub: true }); if (name) this.byName.set(normName(name), ref); return ref }
     const k = normName(name); if (!k) return null;
@@ -221,7 +240,7 @@
         url: str(r.url) || (passported && r.sourceId ? REGISTER + 'passport-funds/' + r.sourceId : ref ? REGISTER + 'funds' : ''),
       });
     } else if (kind === 'prohibited') {
-      if (!name) return;
+      if (!name || /^(name|status|date)( of)?\b/i.test(name)) return; // listing column headers, not people
       const id = 'P-' + slug(name + ' ' + (str(r.date) || str(r.decisionRef))).slice(0, 80); r._id = id;
       this.putNode({ id, type: 'prohibited', name, status: str(r.status) || 'Prohibited', restriction: str(r.restriction), decisionRef: str(r.decisionRef), date: isoDate(r.date), pendingReview: !!r.pendingReview, individualRef: str(r.individualRef).toUpperCase(), url: str(r.url) || REGISTER + 'prohibited-individuals' });
     } else if (kind === 'notice') {
@@ -237,14 +256,17 @@
         const iref = str(p.ref).toUpperCase(); const iname = str(p.name);
         if (!iref && !iname) continue;
         const iid = iref || 'IX-' + slug(iname);
-        this.putNode({ id: iid, type: 'individual', ref: iref, name: iname || iref, url: iref ? REGISTER + 'individuals/' + slug(iname) : '' });
+        this.putNode({ id: iid, type: 'individual', ref: iref, name: iname || iref, url: str(p.url) || (iref ? REGISTER + 'individuals/' + slug(iname) : ''), urlGuessed: !str(p.url) });
         this.role(iid, id, p);
       }
       for (const nt of r.notices || []) {
-        if (!nt || !(nt.title || nt.name)) continue;
-        const nid = 'N-' + slug(id + ' ' + (nt.title || nt.name)).slice(0, 60);
-        this.putNode({ id: nid, type: 'notice', name: str(nt.title || nt.name), noticeKind: str(nt.kind || nt.noticeKind) || 'Notice', date: isoDate(nt.date), url: str(nt.url) });
-        this.putEdge({ type: 'RELATED_ENTITY', source: id, target: nid, basis: 'notice', label: str(nt.kind || nt.noticeKind) || 'notice' });
+        if (!nt || !(nt.title || nt.name || nt.url)) continue;
+        const kind = noticeKindOf((nt.category || '') + ' ' + (nt.title || '') + ' ' + decodeURIComponent(str(nt.url).split('/').pop() || '')) || str(nt.kind || nt.noticeKind) || 'Regulatory action';
+        let title = str(nt.title || nt.name);
+        if (!title || normName(title) === normName(n.name) || normName(n.name).startsWith(normName(title)) || normName(title).startsWith(normName(n.name))) title = kind + (nt.date ? ' (' + isoDate(nt.date).slice(0, 4) + ')' : '');
+        const nid = 'N-' + slug(id + ' ' + title + ' ' + (str(nt.url).split('/').pop() || '')).slice(0, 80);
+        this.putNode({ id: nid, type: 'notice', name: title, noticeKind: kind, date: isoDate(nt.date), url: str(nt.url) });
+        this.putEdge({ type: 'RELATED_ENTITY', source: id, target: nid, basis: 'notice', label: kind.toLowerCase() });
       }
       for (const f of r.funds || []) { const fid = str(f.ref || f).toUpperCase(); if (refRe.fund.test(fid)) { this.putNode({ id: fid, type: 'fund', ref: fid, name: str(f.name) || fid }); this.putEdge({ type: 'MANAGES_FUND', source: id, target: fid, label: 'manages' }) } }
     } else if (n.type === 'individual') {
