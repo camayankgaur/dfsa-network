@@ -12,7 +12,11 @@ on:
       delay:
         description: 'Milliseconds between requests'
         required: false
-        default: '1500'
+        default: '1200'
+      all_individuals:
+        description: 'Also open withdrawn individuals'' profiles (~11,000 pages; longer run)'
+        type: boolean
+        default: false
       skip_individuals:
         description: 'Skip individual profile pages (faster, but roles have no function names)'
         type: boolean
@@ -48,9 +52,10 @@ jobs:
 
       - name: Fetch register
         run: |
-          ARGS="--delay ${{ inputs.delay || '1500' }} --cache-hours 20"
+          ARGS="--delay ${{ inputs.delay || '1200' }} --cache-hours 20"
           if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }} --out public/data/dfsa-graph.test.json"; fi
           if [ "${{ inputs.skip_individuals }}" = "true" ]; then ARGS="$ARGS --skip-individuals"; fi
+          if [ "${{ inputs.all_individuals }}" = "true" ]; then ARGS="$ARGS --all-individuals"; fi
           node scripts/fetch-dfsa.mjs $ARGS
 
       - name: Upload test output
@@ -74,4 +79,5 @@ jobs:
           git add public/data/dfsa-graph.json docs
           if git diff --staged --quiet; then echo "No changes."; exit 0; fi
           git commit -m "data: DFSA register refresh $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin main || true
           git push
