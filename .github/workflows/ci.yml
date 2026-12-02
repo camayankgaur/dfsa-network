@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'public/data/dfsa-graph.json']
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/validate-graph.mjs public/data/dfsa-sample.json
+      - run: node scripts/build.mjs /tmp/site-check
