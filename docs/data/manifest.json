@@ -1,1 +1,1 @@
-{"graph":true,"sample":true,"xlsx":"data/dfsa-register.xlsx","xlsxSample":false,"builtAt":"2026-12-02T06:57:27.852Z","lastUpdated":"2026-12-02T06:57:19.082Z"}
+{"graph":true,"sample":true,"xlsx":"data/dfsa-register.xlsx","workbooks":{"dfsa":"data/dfsa-register.xlsx","difc":"data/difc-register.xlsx","both":"data/dfsa-difc-register.xlsx"},"xlsxSample":false,"builtAt":"2026-12-02T14:11:58.132Z","lastUpdated":"2026-12-02T06:57:19.082Z","difc":{"entities":2,"people":9,"updated":"2026-12-02","files":1}}

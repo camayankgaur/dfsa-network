@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIFC capture tool · DFSA · DIFC Network Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+ :root{color-scheme:light dark;--ink:light-dark(#111213,#f1f2f2);--mute:light-dark(#62666c,#9ba1a7);--line:light-dark(#e4e4e2,#262a2d);--bg:light-dark(#fafaf8,#0f1112);--panel:light-dark(#fff,#15181a);--difc:light-dark(#b0365f,#f08bb0);--mint:#b8f5d0}
+ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+ main{max-width:760px;margin:0 auto;padding:36px 20px 60px}
+ h1{font:700 28px/1.2 'Space Grotesk',Inter,sans-serif;margin:0 0 6px}h2{font:600 18px/1.3 'Space Grotesk',Inter,sans-serif;margin:30px 0 8px}
+ .lead{color:var(--mute);margin:0 0 24px}
+ .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+ .bm{display:inline-flex;align-items:center;gap:8px;background:var(--difc);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:10px;cursor:grab;box-shadow:0 2px 8px rgba(176,54,95,.35)}
+ .bm[aria-disabled=true]{opacity:.5;cursor:wait}
+ ol{padding-left:20px}li{margin:6px 0}code,kbd{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:light-dark(#f0f0ee,#1a1e20);padding:1px 5px;border-radius:5px}
+ .muted{color:var(--mute);font-size:14px}a{color:var(--difc)}
+ .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+ textarea{width:100%;box-sizing:border-box;height:90px;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+ <h1>DIFC capture tool</h1>
+ <p class="lead">Record DIFC Public Register entries as you browse them, then add them to the <a href="./">DFSA · DIFC Network Explorer</a>.</p>
+
+ <div class="card">
+  <h2 style="margin-top:0">1 · Install</h2>
+  <p>Show your bookmarks bar (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>), then drag this button onto it:</p>
+  <p class="row"><a class="bm" id="bm" href="#" aria-disabled="true" title="Drag me to your bookmarks bar">⊕ DIFC capture</a> <span class="muted" id="st">preparing…</span></p>
+  <details><summary class="muted">Can't drag? Create the bookmark by hand</summary>
+   <p class="muted">Add a new bookmark named “DIFC capture” and paste this as its URL:</p>
+   <textarea id="code" readonly></textarea>
+   <p class="row"><button id="copy">Copy bookmark URL</button></p>
+  </details>
+ </div>
+
+ <div class="card">
+  <h2 style="margin-top:0">2 · Capture</h2>
+  <ol>
+   <li>Open the <a href="https://www.difc.com/business/public-register" target="_blank" rel="noopener">DIFC Public Register</a> and click the <b>DIFC capture</b> bookmark. A panel appears in the corner.</li>
+   <li>Search for entities, or press <b>Show more</b>: each result you load is recorded (registered number, name, status, category, activities, address).</li>
+   <li>For directors, shareholders, the secretary and former officers, open a <b>company page</b> and click the bookmark again on that page.</li>
+   <li>Press <b>Download JSON</b>. Captures are kept in your browser between visits until you press <b>Clear</b>.</li>
+  </ol>
+ </div>
+
+ <div class="card">
+  <h2 style="margin-top:0">3 · Use it</h2>
+  <ul>
+   <li><b>Just for you:</b> in the explorer open <b>Data › Add DIFC records</b> and choose the file. It's merged with the published DFSA data and kept in this browser.</li>
+   <li><b>For everyone using the site:</b> upload the file to the <code>data/difc/</code> folder of the GitHub repository. The site and the DIFC and combined Excel workbooks rebuild within a few minutes.</li>
+   <li><b>No bookmark?</b> On any company page press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, then paste it into <b>Data › Paste a DIFC company page</b>.</li>
+  </ul>
+ </div>
+
+ <h2>What it does and doesn't do</h2>
+ <p class="muted">The tool only reads pages you open yourself: the cards on screen, the results the register page loads when you search, and the company page you are viewing. It never requests pages or data on its own. That is deliberate: the register loads its data from <code>difc.com/api/…</code>, which the site's robots.txt asks automated crawlers not to use, so this project has no automatic DIFC scraper. Nothing is sent anywhere — the file is saved to your computer.</p>
+ <p class="muted">People on the DIFC register have no reference numbers, so the explorer matches them across entities by name. A DIFC entity is linked to a DFSA firm only when their normalised names match exactly and only one DFSA firm fits (or when a CSV gives a <code>dfsa_ref</code>). Check the official entries before relying on any link.</p>
+</main>
+<script>
+(async () => {
+  const st = document.getElementById('st'), bm = document.getElementById('bm'), ta = document.getElementById('code');
+  try {
+    const [a, b] = await Promise.all(['js/difc-parse.js', 'js/difc-capture.js'].map(f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text() })));
+    const strip = t => t.replace(/^\s*\/\*[\s\S]*?\*\/\s*/, '');
+    const code = '(()=>{' + strip(a) + '\n;' + strip(b) + '\n})();void 0';
+    const href = 'javascript:' + encodeURIComponent(code);
+    bm.href = href; bm.removeAttribute('aria-disabled'); ta.value = href;
+    bm.onclick = e => { e.preventDefault(); st.textContent = 'Drag the button to your bookmarks bar, then click it on difc.com' };
+    st.textContent = 'ready — ' + Math.round(href.length / 1024) + ' KB';
+    document.getElementById('copy').onclick = async () => { try { await navigator.clipboard.writeText(href); st.textContent = 'Copied' } catch (e) { ta.select() } };
+  } catch (e) { st.textContent = 'Could not build the bookmark: ' + e.message + ' (open this page from the published site or a local server)' }
+})();
+</script>
+</body>
+</html>

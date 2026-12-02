@@ -1,7 +1,8 @@
-/* DFSA Network Explorer — interactive register graph.
+/* DFSA Network Explorer — interactive register graph (DFSA and DIFC public registers).
    Loads data/dfsa-graph.json (falls back to data/dfsa-sample.json), lets you search & seed
    entities, explode them into their register relationships, filter roles, highlight
-   bridge nodes and trace shortest paths. No build step, no dependencies. */
+   bridge nodes and trace shortest paths. Shows the DFSA register, the DIFC register, or both
+   combined with their cross-register links. No build step, no dependencies. */
 {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -10,7 +11,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mk = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e };
 const Nz = window.DFSANormalize;
-const REGISTER = 'https://www.dfsa.ae/public-register/';
+const REGISTER = 'https://www.dfsa.ae/public-register/', DIFC_REGISTER = 'https://www.difc.com/business/public-register';
+const DP = window.DIFCParse;
+const LOCAL_DIFC = 'dfsa-explorer:difc-records';
 const svg = $('#cv'), vp = $('#vp'), gE = $('#ge'), gL = $('#gl'), gN = $('#gn'), stage = $('#stage'), insp = $('#insp');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FN_NAMES = Nz.FUNCTIONS.map(f => f.name);
@@ -23,17 +26,29 @@ function loadDataset(g, origin) {
   const edges = g.edges.filter(e => nodes.has(e.source) && nodes.has(e.target));
   const adj = new Map(); for (const id of nodes.keys()) adj.set(id, []);
   for (const e of edges) { adj.get(e.source).push(e); adj.get(e.target).push(e) }
-  const idx = [...nodes.values()].map(n => ({ n, key: (n.name + ' ' + (n.ref || '') + ' ' + (n.tradingName || '') + ' ' + n.id).toLowerCase() }));
+  const idx = [...nodes.values()].map(n => ({ n, key: (n.name + ' ' + (n.ref || '') + ' ' + (n.tradingName || '') + ' ' + n.id + ' ' + (n.regNo || '') + ' ' + (n.formerNames || []).join(' ')).toLowerCase() }));
+  for (const e of edges) e._reg = edgeReg(e, nodes);
+  const difcN = [...nodes.values()].filter(n => n.type === 'difc_entity').length;
   const endorse = new Map(), fnCount = new Map();
   for (const n of nodes.values()) for (const x of n.endorsements || []) endorse.set(x, (endorse.get(x) || 0) + 1);
   for (const e of edges) if (e.type === 'HOLDS_ROLE_AT') for (const f of (e.functions && e.functions.length ? e.functions : ['Other'])) { const k = FN_NAMES.includes(f) ? f : 'Other'; fnCount.set(k, (fnCount.get(k) || 0) + 1) }
-  DS = { meta: { lastUpdated: g.lastUpdated, sample: !!g.sample, notes: g.notes || '', source: g.source || REGISTER }, nodes, edges, adj, idx, endorse, fnCount, origin };
+  const dRoleCount = new Map(); for (const e of edges) if (e.type === 'DIFC_ROLE') for (const r of e.roles && e.roles.length ? e.roles : ['Other']) { const k = DIFC_ROLES.includes(r) ? r : 'Other'; dRoleCount.set(k, (dRoleCount.get(k) || 0) + 1) }
+  DS = { meta: { lastUpdated: g.lastUpdated, sample: !!g.sample, notes: g.notes || '', source: g.source || REGISTER, difcUpdated: g.difcUpdated || null }, nodes, edges, adj, idx, endorse, fnCount, dRoleCount, difcN, localDifc: 0, origin };
 }
 const other = (e, id) => e.source === id ? e.target : e.source;
 const isDerivedFirm = e => e.type === 'SHARED_ADDRESS' || (e.type === 'RELATED_ENTITY' && e.basis === 'shared officers');
-function vtype(n) { if (n.type === 'firm') return n.external ? 'ext' : 'firm'; if (n.type === 'fund') return n.passported ? 'pf' : 'fund'; return n.type }
-const BADGE = { firm: 'F', ext: 'EXT', individual: 'AI', fund: 'FD', pf: 'PF', prohibited: '!', notice: 'N' };
-const TYPE_NAME = { firm: 'Firm', ext: 'External entity', individual: 'Individual', fund: 'Fund', pf: 'Passported fund', prohibited: 'Prohibited / restricted', notice: 'Notice' };
+const regOf = n => n && /^difc_/.test(n.type) ? 'DIFC' : 'DFSA';
+function edgeReg(e, nodes) {
+  if (e.type === 'SAME_ENTITY' || e.type === 'SAME_PERSON') return 'cross';
+  if (e.type === 'DIFC_ROLE') return 'DIFC';
+  const a = regOf(nodes.get(e.source)), b = regOf(nodes.get(e.target));
+  return a === b ? a : 'cross';
+}
+const DIFC_ROLES = ['Director', 'Shareholder', 'Secretary'];
+const isWd = n => n.status === 'Withdrawn' || !!n.inactive;
+function vtype(n) { if (n.type === 'firm') return n.external ? 'ext' : 'firm'; if (n.type === 'fund') return n.passported ? 'pf' : 'fund'; if (n.type === 'difc_entity') return 'difc'; if (n.type === 'difc_person') return n.corporate ? 'dcorp' : 'dperson'; return n.type }
+const BADGE = { firm: 'F', ext: 'EXT', individual: 'AI', fund: 'FD', pf: 'PF', prohibited: '!', notice: 'N', difc: 'DE', dperson: 'DP', dcorp: 'CO' };
+const TYPE_NAME = { firm: 'Firm', ext: 'External entity', individual: 'Individual', fund: 'Fund', pf: 'Passported fund', prohibited: 'Prohibited / restricted', notice: 'Notice', difc: 'DIFC entity', dperson: 'DIFC officer', dcorp: 'Company named on DIFC register' };
 const SHORT_FT = { 'Authorised Firm': 'Authorised Firm', 'Registered Auditor': 'Registered Auditor', 'DNFBP': 'DNFBP', 'Authorised Market Institution': 'AMI', 'External entity': 'External' };
 function subline(n) {
   const t = vtype(n);
@@ -44,16 +59,30 @@ function subline(n) {
   if (t === 'pf') return ['Passported', n.ref || n.domicile, n.publicPrivate].filter(Boolean).join(' · ');
   if (t === 'prohibited') return [n.status, n.date ? n.date.slice(0, 4) : '', n.pendingReview ? 'under review' : ''].filter(Boolean).join(' · ');
   if (t === 'notice') return [n.noticeKind, n.date].filter(Boolean).join(' · ');
+  if (t === 'difc') return ['DIFC #' + (n.regNo || '?'), n.category, n.inactive ? n.status : ''].filter(Boolean).join(' · ');
+  if (t === 'dperson' || t === 'dcorp') { const rs = DS.adj.get(n.id).filter(e => e.type === 'DIFC_ROLE'); const ents = new Set(rs.map(e => e.target)); return [`DIFC · ${ents.size} entit${ents.size === 1 ? 'y' : 'ies'}`, [...new Set(rs.flatMap(e => e.roles || []))].slice(0, 2).join(', ')].filter(Boolean).join(' · ') }
   return '';
 }
 const shortCat = c => ({ 'Qualified Investor Fund': 'QIF', 'Exempt Fund': 'Exempt', 'Public Fund': 'Public' }[c] || c || '');
 
 /* ================= filters ================= */
-const F = { roles: new Set([...FN_NAMES, 'Other']), withdrawn: true, firmTypes: new Set(Nz.FIRM_TYPES), endorse: new Set(), show: { fund: true, notice: true, prohibited: true }, derived: { officers: true, address: true }, labels: true };
+const F = { register: 'both', roles: new Set([...FN_NAMES, 'Other']), withdrawn: true, firmTypes: new Set(Nz.FIRM_TYPES), endorse: new Set(), show: { fund: true, notice: true, prohibited: true, corp: true }, derived: { officers: true, address: true, cross: true }, difcRoles: new Set([...DIFC_ROLES, 'Other']), labels: true };
 let okCache = new Map();
 function roleOK(e) { if (e.status === 'withdrawn' && !F.withdrawn) return false; const fs = e.functions && e.functions.length ? e.functions : ['Other']; return fs.some(f => F.roles.has(FN_NAMES.includes(f) ? f : 'Other')) }
+function difcRoleOK(e) { if (e.status === 'former' && !F.withdrawn) return false; const rs = e.roles && e.roles.length ? e.roles : ['Other']; return rs.some(r => F.difcRoles.has(DIFC_ROLES.includes(r) ? r : 'Other')) }
+// separate / combined registers: DFSA-only, DIFC-only, or both with the cross-register links
+function regEdgeOK(e) { return F.register === 'both' || e._reg === F.register }
+function regNodeOK(id) {
+  if (F.register === 'both') return true;
+  const n = DS.nodes.get(id); if (!n) return false;
+  if (F.register === 'DFSA') return n.register !== 'DIFC' && !/^difc_/.test(n.type);
+  return /^difc_/.test(n.type) || DS.adj.get(id).some(e => e.type === 'DIFC_ROLE' && e.source === id); // DFSA firms named as DIFC officers / shareholders
+}
 function edgeOK(e) {
+  if (!regEdgeOK(e)) return false;
   if (e.type === 'HOLDS_ROLE_AT') return roleOK(e);
+  if (e.type === 'DIFC_ROLE') return difcRoleOK(e);
+  if (e.type === 'SAME_ENTITY' || e.type === 'SAME_PERSON') return F.derived.cross;
   if (e.type === 'SHARED_ADDRESS') return F.derived.address;
   if (e.type === 'RELATED_ENTITY' && e.basis === 'shared officers') return F.derived.officers && (F.withdrawn || (e.current || 0) > 0);
   return true;
@@ -61,8 +90,12 @@ function edgeOK(e) {
 function nodeOK(id) {
   if (okCache.has(id)) return okCache.get(id);
   const n = DS.nodes.get(id); let ok = true;
-  if (!n) ok = false;
-  else if (n.type === 'firm') {
+  if (!n || !regNodeOK(id)) ok = false;
+  else if (n.type === 'difc_entity') ok = F.withdrawn || !n.inactive;
+  else if (n.type === 'difc_person') {
+    const rs = DS.adj.get(id).filter(e => e.type === 'DIFC_ROLE');
+    ok = (!n.corporate || F.show.corp) && (!rs.length || rs.some(difcRoleOK));
+  } else if (n.type === 'firm') {
     const t = n.external ? 'External entity' : (n.firmType || 'Authorised Firm');
     ok = F.firmTypes.has(t) && (F.withdrawn || n.status !== 'Withdrawn') && (!F.endorse.size || n.external || (n.endorsements || []).some(x => F.endorse.has(x)));
   } else if (n.type === 'individual') {
@@ -73,7 +106,7 @@ function nodeOK(id) {
   else if (n.type === 'prohibited') ok = F.show.prohibited;
   okCache.set(id, ok); return ok;
 }
-const filtersActive = () => F.roles.size < FN_NAMES.length + 1 || !F.withdrawn || F.firmTypes.size < Nz.FIRM_TYPES.length || F.endorse.size || !F.show.fund || !F.show.notice || !F.show.prohibited || !F.derived.officers || !F.derived.address;
+const filtersActive = () => F.roles.size < FN_NAMES.length + 1 || !F.withdrawn || F.firmTypes.size < Nz.FIRM_TYPES.length || F.endorse.size || !F.show.fund || !F.show.notice || !F.show.prohibited || !F.show.corp || !F.derived.officers || !F.derived.address || !F.derived.cross || F.difcRoles.size < DIFC_ROLES.length + 1;
 
 /* ================= canvas state ================= */
 const C = new Map(); // id → {id,parent,collapsed,pinned,x,y}
@@ -88,7 +121,7 @@ const seeds = () => [...C.values()].filter(c => !c.parent).map(c => c.id);
 function isExpAncestor(a, b) { let c = C.get(b); const seen = new Set(); while (c && c.parent && !seen.has(c.id)) { seen.add(c.id); if (c.parent === a) return true; c = C.get(c.parent) } return false }
 function computeVisible() {
   indexKids(); const vis = new Set();
-  const walk = (id, hidden) => { const c = C.get(id); if (!c || !DS.nodes.has(id)) return; if (!hidden && (!c.parent || nodeOK(id))) vis.add(id); for (const k of kidsOf(id)) walk(k, hidden || c.collapsed) };
+  const walk = (id, hidden) => { const c = C.get(id); if (!c || !DS.nodes.has(id)) return; if (!hidden && (c.parent ? nodeOK(id) : regNodeOK(id))) vis.add(id); for (const k of kidsOf(id)) walk(k, hidden || c.collapsed) };
   seeds().forEach(s => walk(s, false));
   return vis;
 }
@@ -116,15 +149,16 @@ function mutate(fn, opts = {}) {
 function doUndo() { if (!undoS.length) return toast('Nothing to undo'); redoS.push(snapCanvas()); restoreCanvas(undoS.pop()); update({}); toast('Undone') }
 function doRedo() { if (!redoS.length) return toast('Nothing to redo'); undoS.push(snapCanvas()); restoreCanvas(redoS.pop()); update({}); toast('Redone') }
 const storeKey = () => 'dfsa-explorer:' + (DS.meta.lastUpdated || 'x') + (DS.origin === 'custom' ? ':custom' : '');
+const viewKey = 'dfsa-explorer:view'; // register choice survives dataset refreshes
 let saveT = 0;
 function persist() {
   clearTimeout(saveT);
-  saveT = setTimeout(() => { try { localStorage.setItem(storeKey(), JSON.stringify({ canvas: snapCanvas(), layout: layoutMode, filters: { roles: [...F.roles], withdrawn: F.withdrawn, firmTypes: [...F.firmTypes], endorse: [...F.endorse], show: F.show, derived: F.derived, labels: F.labels } })) } catch (e) { } }, 400);
+  saveT = setTimeout(() => { try { localStorage.setItem(storeKey(), JSON.stringify({ canvas: snapCanvas(), layout: layoutMode, filters: { register: F.register, roles: [...F.roles], withdrawn: F.withdrawn, firmTypes: [...F.firmTypes], endorse: [...F.endorse], show: F.show, derived: F.derived, difcRoles: [...F.difcRoles], labels: F.labels } })) } catch (e) { } }, 400);
 }
 function restoreSession() {
   try {
     const s = JSON.parse(localStorage.getItem(storeKey()) || 'null'); if (!s) return false;
-    if (s.filters) { const f = s.filters; F.roles = new Set(f.roles); F.withdrawn = !!f.withdrawn; F.firmTypes = new Set(f.firmTypes); F.endorse = new Set(f.endorse || []); Object.assign(F.show, f.show || {}); Object.assign(F.derived, f.derived || {}); F.labels = f.labels !== false }
+    if (s.filters) { const f = s.filters; F.roles = new Set(f.roles); F.withdrawn = !!f.withdrawn; F.firmTypes = new Set(f.firmTypes); F.endorse = new Set(f.endorse || []); Object.assign(F.show, f.show || {}); Object.assign(F.derived, f.derived || {}); if (f.difcRoles) F.difcRoles = new Set(f.difcRoles); if (['DFSA', 'DIFC', 'both'].includes(f.register)) F.register = f.register; F.labels = f.labels !== false }
     if (['force', 'tree', 'radial'].includes(s.layout)) layoutMode = s.layout;
     if (s.canvas) restoreCanvas(s.canvas, false);
     return C.size > 0;
@@ -164,7 +198,9 @@ function layoutTree(vis) {
 }
 function rankOf(parent, id) {
   const e = DS.adj.get(id).find(x => other(x, id) === parent);
-  const n = DS.nodes.get(id), t = ['individual', 'fund', 'pf', 'firm', 'ext', 'notice', 'prohibited'].indexOf(vtype(n));
+  const n = DS.nodes.get(id), t = ['individual', 'dperson', 'fund', 'pf', 'firm', 'difc', 'dcorp', 'ext', 'notice', 'prohibited'].indexOf(vtype(n));
+  if (e && e.type === 'DIFC_ROLE') { const r = Math.min(...(e.roles || ['x']).map(x => { const i = ['Director', 'Shareholder', 'Secretary'].indexOf(x); return i < 0 ? 5 : i })); return 50 + (e.status === 'former' ? 100 : 0) + r }
+  if (e && (e.type === 'SAME_ENTITY' || e.type === 'SAME_PERSON')) return -1;
   if (e && e.type === 'HOLDS_ROLE_AT') { const r = Math.min(...(e.functions || ['x']).map(f => { const i = FN_RANK.indexOf(f); return i < 0 ? 9 : i })); return (e.status === 'withdrawn' ? 100 : 0) + r }
   return 200 + t * 10;
 }
@@ -259,7 +295,8 @@ function deoverlap(P, pad = 14) {
 function bridgeScore(id) {
   const n = DS.nodes.get(id); if (!n) return 0;
   if (n.type === 'individual') { const fs = new Set(DS.adj.get(id).filter(e => e.type === 'HOLDS_ROLE_AT' && roleOK(e) && nodeOK(e.target)).map(e => e.target)); return fs.size >= 2 ? fs.size : 0 }
-  if (n.type === 'firm') { const r = new Set(DS.adj.get(id).filter(e => isDerivedFirm(e) && edgeOK(e)).map(e => other(e, id))); return r.size }
+  if (n.type === 'firm' || n.type === 'difc_entity') { const r = new Set(DS.adj.get(id).filter(e => isDerivedFirm(e) && edgeOK(e) && nodeOK(other(e, id))).map(e => other(e, id))); return r.size }
+  if (n.type === 'difc_person') { const es = new Set(DS.adj.get(id).filter(e => e.type === 'DIFC_ROLE' && e.source === id && difcRoleOK(e) && nodeOK(e.target)).map(e => e.target)); return es.size >= 2 ? es.size : 0 }
   return 0;
 }
 function buildNodeEl(id) {
@@ -273,9 +310,9 @@ function updateNodeEl(g, c, vis) {
   const n = DS.nodes.get(c.id), t = vtype(n), w = c._w, h = c._h;
   const more = hiddenCount(c.id, vis), hasKids = kidsOf(c.id).some(k => C.get(k));
   const bs = bridgesOn ? bridgeScore(c.id) : 0;
-  const cls = ['nd', n.type, t, n.status === 'Withdrawn' ? 'wd' : '', n.restriction && n.type === 'individual' ? 'restricted' : '', !c.parent ? 'seed' : '', selected === c.id ? 'sel' : '', more ? 'more' : '', bs ? 'bridge' : '', PATH && PATH.nodes.includes(c.id) ? 'onpath' : '', pathA === c.id ? 'pathA' : ''];
+  const cls = ['nd', n.type, t, isWd(n) ? 'wd' : '', n.restriction && n.type === 'individual' ? 'restricted' : '', !c.parent ? 'seed' : '', selected === c.id ? 'sel' : '', more ? 'more' : '', bs ? 'bridge' : '', PATH && PATH.nodes.includes(c.id) ? 'onpath' : '', pathA === c.id ? 'pathA' : ''];
   g.setAttribute('class', cls.filter(Boolean).join(' '));
-  const rx = t === 'individual' || t === 'prohibited' ? 20 : t === 'notice' ? 4 : 8;
+  const rx = t === 'individual' || t === 'prohibited' || t === 'dperson' ? 20 : t === 'notice' ? 4 : 8;
   const [halo, ring, nb, tb, tbt, lb, sb, title, kn, bc] = g.children;
   for (const [r, o] of [[halo, 6], [ring, 4], [nb, 0]]) { r.setAttribute('x', -w / 2 - o); r.setAttribute('y', -h / 2 - o); r.setAttribute('width', w + o * 2); r.setAttribute('height', h + o * 2); r.setAttribute('rx', rx + o) }
   tb.setAttribute('x', -w / 2 + 9); tb.setAttribute('y', -8); tb.setAttribute('width', c._bw);
@@ -288,13 +325,15 @@ function updateNodeEl(g, c, vis) {
   kn.style.visibility = txt ? '' : 'hidden';
   const kw = more ? Math.max(26, 12 + String(txt).length * 7) : 20;
   kn.children[0].setAttribute('width', kw); kn.children[0].setAttribute('x', -kw / 2); kn.children[1].textContent = txt; kn.setAttribute('transform', `translate(${w / 2},0)`);
-  const bt = bs ? (n.type === 'individual' ? bs + ' firms' : bs + ' linked') : '';
+  const bt = bs ? (n.type === 'individual' ? bs + ' firms' : n.type === 'difc_person' ? bs + ' entities' : bs + ' linked') : '';
   const bw = 12 + bt.length * 6;
   bc.children[0].setAttribute('width', bw); bc.children[0].setAttribute('x', -bw / 2); bc.children[1].textContent = bt; bc.setAttribute('transform', `translate(${-w / 2 + bw / 2 + 6},${-h / 2 - 6})`);
 }
-const MARK = { HOLDS_ROLE_AT: 'mK', MANAGES_FUND: 'mG', HAS_SUB_FUND: 'mG', APPOINTED_AGENT: 'mT' };
+const MARK = { HOLDS_ROLE_AT: 'mK', MANAGES_FUND: 'mG', HAS_SUB_FUND: 'mG', APPOINTED_AGENT: 'mT', DIFC_ROLE: 'mD' };
 function edgeLabel(e) {
-  if (e.type === 'HOLDS_ROLE_AT') return e.label || '';
+  if (e.type === 'HOLDS_ROLE_AT' || e.type === 'DIFC_ROLE') return e.label || '';
+  if (e.type === 'SAME_ENTITY') return 'same entity';
+  if (e.type === 'SAME_PERSON') return 'same person?';
   if (e.type === 'MANAGES_FUND') return 'manages';
   if (e.type === 'APPOINTED_AGENT') return 'agent';
   if (e.type === 'SHARED_ADDRESS') return 'same address';
@@ -318,7 +357,7 @@ function renderStructure(vis, E) {
   for (const e of E) { const k = [e.source, e.target].sort().join('|'); pairN.set(k, (pairN.get(k) || 0) + 1) }
   edgeRecs = E.map(e => {
     const k = [e.source, e.target].sort().join('|'); const i = pairI.get(k) || 0; pairI.set(k, i + 1);
-    const cls = ['e', e.type, e.status === 'withdrawn' ? 'wd' : '', e.basis === 'notice' ? 'notice' : '', e.basis === 'register reference' ? 'pro' : '', PATH && PATH.edges.has(e.id) ? 'path' : ''].filter(Boolean).join(' ');
+    const cls = ['e', e.type, e.status === 'withdrawn' || e.status === 'former' ? 'wd' : '', e.basis === 'notice' ? 'notice' : '', e.basis === 'register reference' ? 'pro' : '', PATH && PATH.edges.has(e.id) ? 'path' : ''].filter(Boolean).join(' ');
     const p = mk('path', { class: cls });
     const m = e.basis === 'register reference' ? 'mR' : MARK[e.type]; if (m) p.setAttribute('marker-end', `url(#${m})`);
     const tt = mk('title'); tt.textContent = edgeTitle(e); p.append(tt);
@@ -335,6 +374,9 @@ function edgeTitle(e) {
   if (e.type === 'HOLDS_ROLE_AT') return `${a.name} → ${b.name}\n${(e.functions || []).join(', ') || 'Role'}\n${e.status === 'withdrawn' ? 'Withdrawn' : 'Current'}${e.from ? ' · from ' + e.from : ''}${e.to ? ' to ' + e.to : ''}`;
   if (e.type === 'RELATED_ENTITY' && e.basis === 'shared officers') return `${a.name} ↔ ${b.name}\n${e.count} shared officer(s), ${e.current || 0} current (derived)`;
   if (e.type === 'SHARED_ADDRESS') return `${a.name} ↔ ${b.name}\nSame registered address (derived)`;
+  if (e.type === 'DIFC_ROLE') return `${a.name} → ${b.name}\n${(e.roles || []).join(', ') || 'Officer'} (DIFC register)\n${e.status === 'former' ? 'Former' + (e.to ? ' · until ' + e.to : '') : 'Current'}`;
+  if (e.type === 'SAME_ENTITY') return `${a.name} (DIFC) ↔ ${b.name} (DFSA)\nSame legal entity — ${e.basis === 'manual' ? 'linked manually' : 'matched by exact normalised name (derived)'}`;
+  if (e.type === 'SAME_PERSON') return `${a.name} (DIFC) ↔ ${b.name} (DFSA)\nLikely the same person: same name and an officer of the matched firm (derived — verify)`;
   return `${a.name} → ${b.name}\n${e.type.replace(/_/g, ' ').toLowerCase()}${e.basis ? ' · ' + e.basis : ''}`;
 }
 function clipPt(c, tx, ty, pad = 0) { const dx = tx - c.x, dy = ty - c.y; if (!dx && !dy) return [c.x, c.y]; const hw = c._w / 2 + pad, hh = c._h / 2 + pad; const s = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity); return [c.x + dx * s, c.y + dy * s] }
@@ -423,11 +465,14 @@ function refreshChrome(vis, E) {
   vis = vis || prevVis;
   const counts = {}; for (const id of vis) { const t = vtype(DS.nodes.get(id)); counts[t] = (counts[t] || 0) + 1 }
   const ecount = (E || edgeRecs.map(r => r.e)).length;
-  const legend = ['firm', 'individual', 'fund', 'pf', 'prohibited', 'notice', 'ext'].filter(t => counts[t]).map(t => `<span class="lg"><span class="tb t-${t === 'ext' ? 'ext' : t}">${BADGE[t]}</span>${esc(TYPE_NAME[t])} <b>${counts[t]}</b></span>`).join('');
+  const legend = ['firm', 'individual', 'fund', 'pf', 'prohibited', 'notice', 'ext', 'difc', 'dperson', 'dcorp'].filter(t => counts[t]).map(t => `<span class="lg"><span class="tb t-${t === 'ext' ? 'ext' : t}">${BADGE[t]}</span>${esc(TYPE_NAME[t])} <b>${counts[t]}</b></span>`).join('');
   const edgeKey = `<span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--e-role)" stroke-width="2"/></svg>role</span><span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--c-fund)" stroke-width="2"/></svg>manages</span><span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--c-pf)" stroke-width="2" stroke-dasharray="5 3"/></svg>agent</span><span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--c-rel)" stroke-width="2" stroke-dasharray="5 3"/></svg>shared officers</span><span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--amber)" stroke-width="2.4" stroke-dasharray="1.5 4" stroke-linecap="round"/></svg>same address</span>`;
-  $('#legend').innerHTML = vis.size ? `<span class="lg"><b>${vis.size}</b>&nbsp;nodes · <b>${ecount}</b>&nbsp;links</span>${legend}${edgeKey}` : '';
+  const hasT = t => (E || edgeRecs.map(r => r.e)).some(e => e.type === t);
+  const difcKey = (hasT('DIFC_ROLE') ? `<span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--c-difc)" stroke-width="2"/></svg>DIFC officer</span>` : '') + (hasT('SAME_ENTITY') || hasT('SAME_PERSON') ? `<span class="lg"><svg viewBox="0 0 26 8"><path d="M1 4h24" stroke="var(--c-cross)" stroke-width="3" stroke-dasharray="7 3"/></svg>DFSA ↔ DIFC</span>` : '');
+  $('#legend').innerHTML = vis.size ? `<span class="lg"><b>${vis.size}</b>&nbsp;nodes · <b>${ecount}</b>&nbsp;links</span>${legend}${edgeKey}${difcKey}` : '';
   $('#legend').style.display = vis.size ? '' : 'none';
-  $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.lay === layoutMode));
+  $$('.seg button[data-lay]').forEach(b => b.classList.toggle('on', b.dataset.lay === layoutMode));
+  $$('.seg button[data-reg]').forEach(b => b.classList.toggle('on', b.dataset.reg === F.register));
   $('#bUndo').disabled = !undoS.length; $('#bRedo').disabled = !redoS.length;
   $('#bBridges').classList.toggle('on', bridgesOn); $('#bPath').classList.toggle('on', pathMode);
   $('#fDot').classList.toggle('on', !!filtersActive());
@@ -542,8 +587,10 @@ function renderPathCard() {
 /* ================= inspector ================= */
 const fmtDate = s => { if (!s) return ''; const d = new Date(s + (s.length === 10 ? 'T00:00:00Z' : '')); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) };
 function regLink(n) {
-  if (DS.meta.sample) return `<p class="muted" style="margin:2px 0 6px">Sample entity — fictitious, not on the DFSA register.</p>`;
   const t = vtype(n);
+  if (DS.meta.sample && (n.source === 'sample' || !/^difc_/.test(n.type))) return `<p class="muted" style="margin:2px 0 6px">Sample entity — fictitious, not on the ${regOf(n)} register.</p>`;
+  if (t === 'dperson' || t === 'dcorp') return `<p class="muted" style="margin:2px 0 6px">Named on the DIFC Public Register. ${t === 'dperson' ? 'People are matched across DIFC entities by name only — the same name can be different people.' : 'Not itself a DIFC entity in this dataset.'}</p>`;
+  if (t === 'difc') return n.url && !n.urlGuessed && /^https:\/\//.test(n.url) ? `<a class="reglink difc" href="${esc(n.url)}" target="_blank" rel="noopener">Open official DIFC register entry ↗</a>` : `<a class="reglink difc" href="${DIFC_REGISTER}" target="_blank" rel="noopener">Find on the DIFC register ↗</a> <span class="muted">(search ${esc(n.regNo || n.name)})</span>`;
   if (t === 'ext') return `<p class="muted" style="margin:2px 0 6px">Named on the register but not itself a DFSA-registered entity.</p>`;
   if (!n.url) return '';
   if (n.urlGuessed) { const cat = { firm: 'firms', individual: 'individuals', fund: 'funds', pf: 'passport-funds', prohibited: 'prohibited-individuals' }[t] || ''; return `<a class="reglink" href="${esc(REGISTER + cat)}" target="_blank" rel="noopener">Find on the DFSA register ↗</a> <span class="muted">(search ${esc(n.ref || n.name)})</span>` }
@@ -559,12 +606,13 @@ function renderInspector() {
   if (!n) { insp.innerHTML = ''; return }
   const id = n.id, t = vtype(n), adj = DS.adj.get(id), c = C.get(id);
   const more = c ? hiddenCount(id, prevVis) : exploreOthers(id, false).size;
-  const relFirms = t === 'firm' ? [...exploreOthers(id, true).keys()].filter(o => !prevVis.has(o)).length : 0;
+  const relFirms = t === 'firm' || t === 'difc' ? [...exploreOthers(id, true).keys()].filter(o => !prevVis.has(o)).length : 0;
   const bs = bridgeScore(id);
   const chips = [`<span class="chip ref">${esc(n.ref || n.id)}</span>`, `<span class="tb t-${t}">${BADGE[t]}</span><span class="chip">${esc(TYPE_NAME[t])}</span>`];
-  if (n.status) chips.push(`<span class="chip ${n.status === 'Withdrawn' ? 'wd' : /prohib|restrict/i.test(n.status) ? 'alert' : 'ok'}">${esc(n.status)}</span>`);
+  chips.push(`<span class="chip reg reg-${regOf(n)}">${regOf(n)}</span>`);
+  if (n.status) chips.push(`<span class="chip ${isWd(n) ? 'wd' : /prohib|restrict/i.test(n.status) ? 'alert' : 'ok'}">${esc(n.status)}</span>`);
   if (n.restriction && n.type === 'individual') chips.push(`<span class="chip alert">Restricted</span>`);
-  if (bs) chips.push(`<span class="chip amber">Bridge · ${bs} ${n.type === 'individual' ? 'firms' : 'linked firms'}</span>`);
+  if (bs) chips.push(`<span class="chip amber">Bridge · ${bs} ${n.type === 'individual' ? 'firms' : n.type === 'difc_person' ? 'DIFC entities' : 'linked entities'}</span>`);
   let body = '';
   const kv = rows => `<dl class="kv">${rows.filter(r => r[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
   if (n.type === 'firm') {
@@ -583,7 +631,10 @@ function renderInspector() {
     if (notices.length) body += `<h4>Notices · ${notices.length}</h4><ul class="list">${notices.map(e => rowFor(other(e, id), id)).join('')}</ul>`;
     const pro = adj.filter(e => e.type === 'RELATED_ENTITY' && DS.nodes.get(other(e, id)).type === 'prohibited');
     if (pro.length) body += `<h4>Named in prohibition / restriction</h4><ul class="list">${pro.map(e => rowFor(other(e, id), id)).join('')}</ul>`;
-    const rel = adj.filter(e => isDerivedFirm(e));
+    body += crossBlock(id, adj);
+    const asOfficer = adj.filter(e => e.type === 'DIFC_ROLE' && e.source === id && edgeOK(e));
+    if (asOfficer.length) body += `<h4>Named on DIFC entities · ${asOfficer.length}</h4><ul class="list">${asOfficer.map(e => rowFor(e.target, id, (e.roles || []).join(', ') + (e.status === 'former' ? ' · former' : ''), e.status === 'former' ? 'wd' : '')).join('')}</ul>`;
+    const rel = adj.filter(e => isDerivedFirm(e) && edgeOK(e));
     if (rel.length) body += `<h4>Related firms (derived) · ${rel.length}</h4><ul class="list">${rel.sort((a, b) => (b.count || 0) - (a.count || 0)).map(e => rowFor(other(e, id), id, e.type === 'SHARED_ADDRESS' ? 'Same registered address' : `${e.count} shared officer${e.count > 1 ? 's' : ''}${e.current ? ' · ' + e.current + ' current' : ' · historical'}: ${(e.via || []).map(v => DS.nodes.get(v)?.name).filter(Boolean).slice(0, 3).join(', ')}`)).join('')}</ul>`;
   } else if (n.type === 'individual') {
     const pro = adj.filter(e => e.type === 'RELATED_ENTITY' && DS.nodes.get(other(e, id)).type === 'prohibited');
@@ -591,6 +642,7 @@ function renderInspector() {
     const roles = adj.filter(e => e.type === 'HOLDS_ROLE_AT');
     const cur = roles.filter(e => e.status !== 'withdrawn'), wd = roles.filter(e => e.status === 'withdrawn');
     body += kv([['Status', esc(n.status)], ['Firms', String(new Set(roles.map(e => e.target)).size)]]);
+    body += crossBlock(id, adj);
     body += `<h4>Current roles · ${cur.length}</h4><ul class="list">${cur.map(e => rowFor(e.target, id, (e.functions || []).join(', ') + (e.from ? ' · since ' + fmtDate(e.from) : ''))).join('') || '<li class="empty">None</li>'}</ul>`;
     if (wd.length) body += `<h4>Withdrawn roles · ${wd.length}</h4><ul class="list">${wd.map(e => rowFor(e.target, id, (e.functions || []).join(', ') + ' · ' + [fmtDate(e.from), fmtDate(e.to)].filter(Boolean).join(' – '), 'wd')).join('')}</ul>`;
     if (pro.length) body += `<h4>Prohibition / restriction</h4><ul class="list">${pro.map(e => rowFor(other(e, id), id)).join('')}</ul>`;
@@ -607,6 +659,30 @@ function renderInspector() {
     body += kv([['Decision ref', esc(n.decisionRef)], ['Date', esc(fmtDate(n.date))]]);
     const rel = adj.filter(e => e.type === 'RELATED_ENTITY');
     if (rel.length) body += `<h4>Linked register entries</h4><ul class="list">${rel.map(e => rowFor(other(e, id), id, e.label)).join('')}</ul>`;
+  } else if (n.type === 'difc_entity') {
+    body += kv([['Registered no.', esc(n.regNo)], ['Category', esc(n.category)], ['Type of licence', esc(n.licenseType)], ['Legal structure', esc(n.legalStructure)], ['Trading name', esc(n.tradingName)],
+      ['Registered', esc(fmtDate(n.registeredOn))], [n.dissolvedOn ? 'Dissolved' : '', esc(fmtDate(n.dissolvedOn))], ['Licence valid to', esc(fmtDate(n.licenseValidity))], ['Financial year end', esc(n.financialYearEnd)],
+      ['Incorporated in', esc(n.incorporatedIn)], ['DNFBP', esc(n.dnfbp)], ['DPO appointed', esc(n.dpoAppointed)], ['Address', esc(n.address)], ['Former names', esc((n.formerNames || []).join('; '))]]);
+    if (!n.detail) body += `<p class="muted" style="margin:6px 0 0">Listing details only — open the company page on difc.com with the capture tool to add its directors, shareholders and secretary.</p>`;
+    if ((n.activities || []).length) body += `<h4>Activities · ${n.activities.length}</h4><div class="tags">${n.activities.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+    body += crossBlock(id, adj);
+    const rs = adj.filter(e => e.type === 'DIFC_ROLE' && e.target === id && edgeOK(e));
+    const grp = new Map(); for (const e of rs.filter(e => e.status !== 'former')) for (const r of (e.roles && e.roles.length ? e.roles : ['Officer'])) { if (!grp.has(r)) grp.set(r, []); grp.get(r).push(e) }
+    const order = r => { const i = ['Director', 'Shareholder', 'Secretary'].indexOf(r); return i < 0 ? 9 : i };
+    for (const [r, es] of [...grp.entries()].sort((a, b) => order(a[0]) - order(b[0]) || a[0].localeCompare(b[0]))) body += `<h4>${esc(r === 'Shareholder' ? 'Shareholders' : r === 'Secretary' ? 'Secretary' : r + 's')} · ${es.length}</h4><ul class="list">${es.map(e => rowFor(e.source, id)).join('')}</ul>`;
+    const fr = rs.filter(e => e.status === 'former');
+    if (fr.length) body += `<h4>Former officers · ${fr.length}</h4><ul class="list">${fr.map(e => rowFor(e.source, id, (e.roles || []).join(', ') + (e.to ? ' · until ' + fmtDate(e.to) : ''), 'wd')).join('')}</ul>`;
+    if (!rs.length && n.detail) body += `<h4>Officers</h4><ul class="list"><li class="empty">None under current filters</li></ul>`;
+    const holds = adj.filter(e => e.type === 'DIFC_ROLE' && e.source === id && edgeOK(e));
+    if (holds.length) body += `<h4>Officer / shareholder of · ${holds.length}</h4><ul class="list">${holds.map(e => rowFor(e.target, id, (e.roles || []).join(', '))).join('')}</ul>`;
+    const rel = adj.filter(e => isDerivedFirm(e) && edgeOK(e));
+    if (rel.length) body += `<h4>Related entities (derived) · ${rel.length}</h4><ul class="list">${rel.sort((a, b) => (b.count || 0) - (a.count || 0)).map(e => rowFor(other(e, id), id, e.type === 'SHARED_ADDRESS' ? 'Same registered address' : `${e.count} shared officer${e.count > 1 ? 's' : ''} / holder${e.count > 1 ? 's' : ''}: ${(e.via || []).map(v => DS.nodes.get(v)?.name).filter(Boolean).slice(0, 3).join(', ')}`)).join('')}</ul>`;
+  } else if (n.type === 'difc_person') {
+    body += crossBlock(id, adj);
+    const rs = adj.filter(e => e.type === 'DIFC_ROLE' && e.source === id);
+    const cur = rs.filter(e => e.status !== 'former'), fr = rs.filter(e => e.status === 'former');
+    body += `<h4>Current DIFC roles · ${cur.length}</h4><ul class="list">${cur.map(e => rowFor(e.target, id, (e.roles || []).join(', '))).join('') || '<li class="empty">None</li>'}</ul>`;
+    if (fr.length) body += `<h4>Former DIFC roles · ${fr.length}</h4><ul class="list">${fr.map(e => rowFor(e.target, id, (e.roles || []).join(', ') + (e.to ? ' · until ' + fmtDate(e.to) : ''), 'wd')).join('')}</ul>`;
   } else if (n.type === 'notice') {
     body += kv([['Kind', esc(n.noticeKind)], ['Date', esc(fmtDate(n.date))]]);
     if (n.url && /^https:\/\//.test(n.url)) body += `<p><a class="reglink" href="${esc(n.url)}" target="_blank" rel="noopener">Open notice ↗</a></p>`;
@@ -617,7 +693,7 @@ function renderInspector() {
    <div class="acts">
     <button class="b ${more ? 'mint' : 'pri'}" id="aEx">${more ? 'Explode (+' + more + ')' : 'Explode'}</button>
     ${c && kidsOf(id).length && !c.collapsed ? '<button class="b" id="aCol">Collapse</button>' : ''}
-    ${t === 'firm' ? `<button class="b" id="aRel" ${relFirms ? '' : 'disabled'} title="Firms sharing officers or the registered address">Related firms${relFirms ? ' (+' + relFirms + ')' : ''}</button>` : ''}
+    ${t === 'firm' || t === 'difc' ? `<button class="b" id="aRel" ${relFirms ? '' : 'disabled'} title="Entities sharing officers or the registered address">Related ${t === 'difc' ? 'entities' : 'firms'}${relFirms ? ' (+' + relFirms + ')' : ''}</button>` : ''}
     <button class="b" id="aPath" title="Shortest path to another node (P)">Path to…</button>
     ${c ? '<button class="b" id="aCen">Centre</button>' : `<button class="b" id="aAdd">Add to canvas</button>`}
    </div>${body}
@@ -630,6 +706,14 @@ function renderInspector() {
   on('#aLink', async () => { const u = location.href.split('#')[0] + '#' + id; try { await navigator.clipboard.writeText(u); toast('Link copied') } catch (e) { toast(u) } });
   insp.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const g = b.dataset.go; if (prevVis.has(g)) { select(g); centerOn(g) } else { select(g) } });
   insp.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addVia(b.dataset.add, b.dataset.via));
+}
+// the other register's record of the same entity / person
+function crossBlock(id, adj) {
+  const xs = adj.filter(e => (e.type === 'SAME_ENTITY' || e.type === 'SAME_PERSON'));
+  if (!xs.length) return '';
+  const hidden = F.register !== 'both' || !F.derived.cross;
+  const n = DS.nodes.get(id), onDifc = /^difc_/.test(n.type);
+  return `<h4>${onDifc ? 'On the DFSA register' : 'On the DIFC register'}</h4><ul class="list">${xs.map(e => rowFor(other(e, id), id, e.type === 'SAME_PERSON' ? 'Likely the same person — same name, officer of the matched firm (verify)' : e.basis === 'manual' ? 'Same entity (linked manually)' : 'Same entity — matched by name (derived)', 'xreg')).join('')}</ul>${hidden ? '<p class="muted" style="margin:4px 0 0">Switch the register view to <b>Both</b> to draw this link on the canvas.</p>' : ''}`;
 }
 function select(id) {
   selected = id && DS.nodes.has(id) ? id : null; if (selected && prevVis.has(selected)) focusId = selected;
@@ -646,11 +730,12 @@ function searchIdx(q) {
   for (const r of DS.idx) {
     if (!toks.every(t => r.key.includes(t))) continue;
     const n = r.n; let s = 0;
-    if ((n.ref || '').toLowerCase() === q || n.id.toLowerCase() === q) s += 100;
+    if (!regNodeOK(n.id)) continue;
+    if ((n.ref || '').toLowerCase() === q || n.id.toLowerCase() === q || (n.regNo && (n.regNo === q.replace(/^#/, '')))) s += 100;
     if (n.name.toLowerCase().startsWith(q)) s += 40;
     if (n.name.toLowerCase().includes(' ' + toks[0])) s += 10;
-    s += { firm: 8, individual: 6, fund: 5, prohibited: 5, notice: 0 }[n.type] || 0;
-    if (n.status === 'Withdrawn') s -= 3;
+    s += { firm: 8, difc_entity: 7, individual: 6, difc_person: 5, fund: 5, prohibited: 5, notice: 0 }[n.type] || 0;
+    if (isWd(n)) s -= 3;
     out.push([s, n]);
     if (out.length > 4000) break;
   }
@@ -659,7 +744,7 @@ function searchIdx(q) {
 function renderResults() {
   const q = qIn.value; resList = searchIdx(q); resIdx = 0;
   if (!q.trim()) return closeResults();
-  results.innerHTML = resList.length ? resList.map((n, i) => { const t = vtype(n); return `<button class="res ${i === 0 ? 'on' : ''}" data-i="${i}" role="option"><span class="tb t-${t}">${BADGE[t]}</span><span><b>${esc(n.name)}</b><small>${esc(subline(n))}</small></span><span class="tag ${prevVis.has(n.id) ? 'on-canvas' : ''}">${prevVis.has(n.id) ? 'on canvas' : 'Enter to add'}</span></button>` }).join('') + `<p class="muted" style="margin:6px 10px">Shift+Enter adds and explodes.</p>` : `<p class="muted" style="margin:8px 10px">No match in this dataset.</p>`;
+  results.innerHTML = resList.length ? resList.map((n, i) => { const t = vtype(n); return `<button class="res ${i === 0 ? 'on' : ''}" data-i="${i}" role="option"><span class="tb t-${t}">${BADGE[t]}</span><span><b>${esc(n.name)}</b><small>${F.register === 'both' ? `<i class="rg rg-${regOf(n)}">${regOf(n)}</i>` : ''}${esc(subline(n))}</small></span><span class="tag ${prevVis.has(n.id) ? 'on-canvas' : ''}">${prevVis.has(n.id) ? 'on canvas' : 'Enter to add'}</span></button>` }).join('') + `<p class="muted" style="margin:6px 10px">Shift+Enter adds and explodes.</p>` : `<p class="muted" style="margin:8px 10px">No match ${F.register === 'both' ? 'in this dataset' : 'on the ' + F.register + ' register — try the <b>Both</b> view'}.${F.register !== 'DFSA' && !DS.difcN ? ' No DIFC records have been added yet (Data › DIFC).' : ''}</p>`;
   results.classList.add('on'); qIn.setAttribute('aria-expanded', 'true');
   results.querySelectorAll('.res').forEach(b => b.onclick = e => { seed(resList[+b.dataset.i].id, { explodeIt: e.shiftKey }); qIn.value = ''; qIn.blur() });
 }
@@ -685,11 +770,12 @@ function renderFilters() {
    <h4>Role types <button id="fAllRoles">All</button></h4>
    <div class="presets"><button data-pre="board">Directors &amp; SEO</button><button data-pre="control">Control functions</button><button data-pre="noctrl">Hide Compliance / MLRO</button></div>
    <div class="cks" style="margin-top:6px">${fnRows}</div>
-   <h4>Status</h4><label class="ck"><input type="checkbox" id="fWd" ${F.withdrawn ? 'checked' : ''}>Include withdrawn roles, individuals and firms</label>
+   <h4>Status</h4><label class="ck"><input type="checkbox" id="fWd" ${F.withdrawn ? 'checked' : ''}>Include withdrawn / former roles, individuals, firms and inactive DIFC entities</label>
    <h4>Firm type <button id="fAllFt">All</button></h4><div class="cks">${ftRows}</div>
    <h4>Endorsements <button id="fAnyEn">Any</button></h4>${enRows ? `<div class="scrollbox">${enRows}</div><p class="muted" style="margin:4px 0 0">None ticked = any endorsement.</p>` : '<p class="empty">No endorsements in this dataset.</p>'}
    <h4>Show</h4><div class="cks"><label class="ck"><input type="checkbox" data-show="fund" ${F.show.fund ? 'checked' : ''}>Funds</label><label class="ck"><input type="checkbox" data-show="notice" ${F.show.notice ? 'checked' : ''}>Notices</label><label class="ck"><input type="checkbox" data-show="prohibited" ${F.show.prohibited ? 'checked' : ''}>Prohibited / restricted</label><label class="ck"><input type="checkbox" id="fLabels" ${F.labels ? 'checked' : ''}>Link labels</label></div>
-   <h4>Derived links</h4><div class="cks"><label class="ck"><input type="checkbox" data-der="officers" ${F.derived.officers ? 'checked' : ''}>Shared officers</label><label class="ck"><input type="checkbox" data-der="address" ${F.derived.address ? 'checked' : ''}>Shared address</label></div>`;
+   <h4>DIFC register roles <button id="fAllDr">All</button></h4><div class="cks">${[...DIFC_ROLES, 'Other'].map(r => `<label class="ck"><input type="checkbox" data-dr="${esc(r)}" ${F.difcRoles.has(r) ? 'checked' : ''}>${esc(r === 'Other' ? 'Other officers' : r + 's')}<span class="n">${DS.dRoleCount.get(r) || 0}</span></label>`).join('')}<label class="ck"><input type="checkbox" data-show="corp" ${F.show.corp ? 'checked' : ''}>Companies as officers / shareholders</label></div>
+   <h4>Derived links</h4><div class="cks"><label class="ck"><input type="checkbox" data-der="officers" ${F.derived.officers ? 'checked' : ''}>Shared officers</label><label class="ck"><input type="checkbox" data-der="address" ${F.derived.address ? 'checked' : ''}>Shared address</label><label class="ck"><input type="checkbox" data-der="cross" ${F.derived.cross ? 'checked' : ''}>DFSA ↔ DIFC matches</label></div>`;
   const apply = () => { okCache = new Map(); update({}) };
   el.querySelectorAll('[data-role]').forEach(i => i.onchange = () => { i.checked ? F.roles.add(i.dataset.role) : F.roles.delete(i.dataset.role); apply() });
   el.querySelectorAll('[data-ft]').forEach(i => i.onchange = () => { i.checked ? F.firmTypes.add(i.dataset.ft) : F.firmTypes.delete(i.dataset.ft); apply() });
@@ -703,6 +789,8 @@ function renderFilters() {
   $('#fAllRoles').onclick = () => { F.roles = new Set([...FN_NAMES, 'Other']); renderFilters(); apply() };
   $('#fAllFt').onclick = () => { F.firmTypes = new Set(Nz.FIRM_TYPES); renderFilters(); apply() };
   $('#fAnyEn').onclick = () => { F.endorse = new Set(); renderFilters(); apply() };
+  el.querySelectorAll('[data-dr]').forEach(i => i.onchange = () => { i.checked ? F.difcRoles.add(i.dataset.dr) : F.difcRoles.delete(i.dataset.dr); apply() });
+  $('#fAllDr').onclick = () => { F.difcRoles = new Set([...DIFC_ROLES, 'Other']); renderFilters(); apply() };
   $('#fX').onclick = () => el.classList.remove('on');
 }
 $('#bFilters').onclick = () => { const el = $('#filters'); $('#bridgePop').classList.remove('on'); if (el.classList.toggle('on')) renderFilters() };
@@ -710,19 +798,19 @@ $('#bFilters').onclick = () => { const el = $('#filters'); $('#bridgePop').class
 /* ================= bridges ================= */
 function topBridges() {
   const inds = [], firms = [];
-  for (const n of DS.nodes.values()) { if (!nodeOK(n.id)) continue; if (n.type === 'individual') { const s = bridgeScore(n.id); if (s) inds.push([s, n]) } else if (n.type === 'firm' && !n.external) { const s = bridgeScore(n.id); if (s) firms.push([s, n]) } }
+  for (const n of DS.nodes.values()) { if (!nodeOK(n.id)) continue; if (n.type === 'individual' || (n.type === 'difc_person' && !n.corporate)) { const s = bridgeScore(n.id); if (s) inds.push([s, n]) } else if ((n.type === 'firm' && !n.external) || n.type === 'difc_entity') { const s = bridgeScore(n.id); if (s) firms.push([s, n]) } }
   const srt = a => a.sort((x, y) => y[0] - x[0] || x[1].name.localeCompare(y[1].name)).slice(0, 12);
   return { inds: srt(inds), firms: srt(firms), nInd: inds.length, nFirm: firms.length };
 }
 function renderBridgePop() {
   okCache = new Map();
   const { inds, firms, nInd, nFirm } = topBridges(); const el = $('#bridgePop');
-  const row = ([s, n], unit) => `<li class="li"><span class="tb t-${vtype(n)}">${BADGE[vtype(n)]}</span><button class="go" data-seed="${esc(n.id)}"><b>${esc(n.name)}</b><small>${s} ${unit} · ${esc(n.ref || '')}</small></button><button class="add" data-seed="${esc(n.id)}" data-ex="1" title="Add and explode">+</button></li>`;
+  const row = ([s, n], unit) => `<li class="li"><span class="tb t-${vtype(n)}">${BADGE[vtype(n)]}</span><button class="go" data-seed="${esc(n.id)}"><b>${esc(n.name)}</b><small>${s} ${n.type === 'difc_person' ? 'DIFC entities' : unit}${n.ref ? ' · ' + esc(n.ref) : ''} · ${regOf(n)}</small></button><button class="add" data-seed="${esc(n.id)}" data-ex="1" title="Add and explode">+</button></li>`;
   el.innerHTML = `<div class="mh"><h3>Bridge nodes</h3><button class="x" id="bX" aria-label="Close">×</button></div>
    <label class="ck" style="margin-top:6px"><input type="checkbox" id="bOn" ${bridgesOn ? 'checked' : ''}>Highlight bridges on the canvas</label>
-   <p class="muted" style="margin:4px 0 0">Individuals with roles at 2+ firms, and firms that share officers or a registered address with another firm — under the current filters.</p>
-   <h4>Individuals spanning most firms · ${nInd}</h4><ul class="list">${inds.map(x => row(x, 'firms')).join('') || '<li class="empty">None</li>'}</ul>
-   <h4>Most connected firms · ${nFirm}</h4><ul class="list">${firms.map(x => row(x, 'linked firms')).join('') || '<li class="empty">None</li>'}</ul>`;
+   <p class="muted" style="margin:4px 0 0">People with roles at 2+ firms or DIFC entities, and entities that share officers or a registered address with another — under the current filters and register view (${F.register === 'both' ? 'DFSA + DIFC' : F.register}).</p>
+   <h4>People spanning most entities · ${nInd}</h4><ul class="list">${inds.map(x => row(x, 'firms')).join('') || '<li class="empty">None</li>'}</ul>
+   <h4>Most connected firms / entities · ${nFirm}</h4><ul class="list">${firms.map(x => row(x, 'linked firms')).join('') || '<li class="empty">None</li>'}</ul>`;
   $('#bX').onclick = () => el.classList.remove('on');
   $('#bOn').onchange = e => { bridgesOn = e.target.checked; update({ layout: false }) };
   el.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => { if (!bridgesOn) { bridgesOn = true; $('#bOn').checked = true } seed(b.dataset.seed, { explodeIt: true }) });
@@ -736,7 +824,10 @@ function renderEmpty() {
   if (prevVis.size) { el.classList.remove('on'); return }
   const { inds, firms } = topBridges();
   const pick = [...firms.slice(0, 4), ...inds.slice(0, 4)];
-  el.innerHTML = `<h2>Explore the DFSA register as a network</h2><p>Search for a firm, Authorised Individual, fund or reference number to place a seed, then explode it to reveal officers, funds and the firms they connect to.</p>${pick.length ? `<p class="muted" style="margin-bottom:6px">Well-connected starting points:</p><div class="chips">${pick.map(([s, n]) => `<button class="b" data-seed="${esc(n.id)}"><span class="tb t-${vtype(n)}" style="margin-right:6px">${BADGE[vtype(n)]}</span>${esc(n.name)}</button>`).join('')}</div>` : ''}`;
+  const title = F.register === 'DIFC' ? 'Explore the DIFC register as a network' : F.register === 'both' ? 'Explore the DFSA and DIFC registers as one network' : 'Explore the DFSA register as a network';
+  const intro = F.register === 'DIFC' ? 'Search for a DIFC entity, registered number, director or shareholder, then explode it to reveal its officers and the other entities they connect to.' : F.register === 'both' ? 'Search either register for a firm, entity, person, fund or reference number, then explode it. DIFC entities matched to their DFSA firm are joined by a blue dashed link.' : 'Search for a firm, Authorised Individual, fund or reference number to place a seed, then explode it to reveal officers, funds and the firms they connect to.';
+  const noDifc = F.register !== 'DFSA' && !DS.difcN ? `<div class="alertbox info"><b>No DIFC records yet.</b> The DIFC register can't be crawled automatically (its data API is closed to crawlers), so add the entities you need: open <b>Data › DIFC capture tool</b> to record companies as you browse difc.com, or <b>Data › Add DIFC records</b> to load a capture file, CSV or pasted page text.</div>` : '';
+  el.innerHTML = `<h2>${title}</h2><p>${intro}</p>${noDifc}${pick.length ? `<p class="muted" style="margin-bottom:6px">Well-connected starting points:</p><div class="chips">${pick.map(([s, n]) => `<button class="b" data-seed="${esc(n.id)}"><span class="tb t-${vtype(n)}" style="margin-right:6px">${BADGE[vtype(n)]}</span>${esc(n.name)}</button>`).join('')}</div>` : ''}`;
   el.classList.add('on');
   el.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => seed(b.dataset.seed, { explodeIt: true }));
 }
@@ -744,7 +835,11 @@ function renderFoot() {
   const m = DS.meta, d = m.lastUpdated ? new Date(m.lastUpdated) : null;
   const when = d && !isNaN(d) ? d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' }) + ' GST' : 'unknown';
   const cnt = {}; for (const n of DS.nodes.values()) { const t = vtype(n); cnt[t] = (cnt[t] || 0) + 1 }
-  $('#foot').innerHTML = `${m.sample ? '<span class="warn">Sample data — fictitious entities for demonstration</span>' : ''}${DS.origin === 'custom' ? '<span class="warn">Custom dataset loaded</span>' : ''}<span>Source: <a href="${REGISTER}" target="_blank" rel="noopener">DFSA Public Register</a> (public information), shown for research and visualisation only — not an official record. Verify on dfsa.ae before relying on it.</span><span>Dataset updated <b>${esc(when)}</b> · ${cnt.firm || 0} firms · ${cnt.individual || 0} individuals · ${(cnt.fund || 0) + (cnt.pf || 0)} funds</span>`;
+  const showD = F.register !== 'DIFC', showC = F.register !== 'DFSA';
+  const src = [showD ? `<a href="${REGISTER}" target="_blank" rel="noopener">DFSA Public Register</a>` : '', showC ? `<a href="${DIFC_REGISTER}" target="_blank" rel="noopener">DIFC Public Register</a>` : ''].filter(Boolean).join(' and ');
+  const dfsaStats = `DFSA updated <b>${esc(when)}</b> · ${cnt.firm || 0} firms · ${cnt.individual || 0} individuals · ${(cnt.fund || 0) + (cnt.pf || 0)} funds`;
+  const difcStats = `DIFC: <b>${cnt.difc || 0}</b> entit${cnt.difc === 1 ? 'y' : 'ies'} added${DS.meta.difcUpdated ? ' (to ' + esc(String(DS.meta.difcUpdated).slice(0, 10)) + ')' : ''} · ${(cnt.dperson || 0)} officers${DS.localDifc ? ` · <b>${DS.localDifc}</b> from this browser` : ''}`;
+  $('#foot').innerHTML = `${m.sample ? '<span class="warn">Sample data — fictitious entities for demonstration</span>' : ''}${DS.origin === 'custom' ? '<span class="warn">Custom dataset loaded</span>' : ''}<span>Source: ${src} (public information), shown for research and visualisation only — not an official record. Verify on ${[showD ? 'dfsa.ae' : '', showC ? 'difc.com' : ''].filter(Boolean).join(' / ')} before relying on it.</span><span>${[showD ? dfsaStats : '', showC ? difcStats : ''].filter(Boolean).join(' &nbsp;|&nbsp; ')}</span>`;
 }
 
 /* ================= pointer & keyboard ================= */
@@ -793,7 +888,7 @@ svg.addEventListener('contextmenu', e => {
   openMenu([
     [more ? `Explode (+${more})` : 'Explode', 'E', () => explode(id)],
     kidsOf(id).length && !c.collapsed ? ['Collapse', 'X', () => collapse(id)] : null,
-    n.type === 'firm' ? ['Related firms (shared officers / address)', 'R', () => explode(id, { derived: true })] : null,
+    n.type === 'firm' || n.type === 'difc_entity' ? ['Related ' + (n.type === 'firm' ? 'firms' : 'entities') + ' (shared officers / address)', 'R', () => explode(id, { derived: true })] : null,
     ['Shortest path to…', 'P', () => startPath(id)],
     ['Centre here', 'G', () => { focusId = id; centerOn(id) }],
     layoutMode === 'radial' ? ['Radial around this node', '', () => { focusId = id; update({ focus: id }) }] : null,
@@ -809,7 +904,7 @@ document.addEventListener('keydown', e => {
   if (mod && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); doRedo(); return }
   if (typing || mod || e.altKey) return;
   const s = selected, R = availRect();
-  const act = { '/': () => qIn.focus(), 'f': fitView, 'g': () => centerOn(), '1': () => setLayout('force'), '2': () => setLayout('tree'), '3': () => setLayout('radial'), 'b': () => { bridgesOn = !bridgesOn; update({ layout: false }) }, 'p': () => pathMode ? endPathMode() : startPath(s), '?': openHelp, '+': () => zoomAt(R.w / 2, R.h / 2, 1.25), '=': () => zoomAt(R.w / 2, R.h / 2, 1.25), '-': () => zoomAt(R.w / 2, R.h / 2, .8), 'l': () => { if (layoutMode === 'force') for (const c of C.values()) if (!c.pinned) { c.x = null; c.y = null } update({ fit: true, fitDelay: 540, noAnchor: true }) } };
+  const act = { '/': () => qIn.focus(), 'f': fitView, 'g': () => centerOn(), '1': () => setLayout('force'), '2': () => setLayout('tree'), '3': () => setLayout('radial'), 'b': () => { bridgesOn = !bridgesOn; update({ layout: false }) }, 'v': () => setRegister({ DFSA: 'both', both: 'DIFC', DIFC: 'DFSA' }[F.register]), 'p': () => pathMode ? endPathMode() : startPath(s), '?': openHelp, '+': () => zoomAt(R.w / 2, R.h / 2, 1.25), '=': () => zoomAt(R.w / 2, R.h / 2, 1.25), '-': () => zoomAt(R.w / 2, R.h / 2, .8), 'l': () => { if (layoutMode === 'force') for (const c of C.values()) if (!c.pinned) { c.x = null; c.y = null } update({ fit: true, fitDelay: 540, noAnchor: true }) } };
   if (act[e.key]) { e.preventDefault(); act[e.key](); return }
   if (!s || !C.has(s)) return;
   if (e.key === 'e' || e.key === 'Enter') { e.preventDefault(); explode(s) }
@@ -837,13 +932,15 @@ function openModal(html) { $('#card').innerHTML = html; $('#modal').classList.ad
 function closeModal() { $('#modal').classList.remove('on'); $('#card').innerHTML = '' }
 $('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal() });
 function openHelp() {
-  const kb = [['/', 'Search'], ['Enter · Shift+Enter', 'Add · add and explode'], ['Double-click · E', 'Explode node'], ['X', 'Collapse'], ['R', 'Related firms'], ['P · Shift+click', 'Shortest path'], ['B', 'Toggle bridges'], ['1 2 3', 'Organic / Tree / Radial'], ['F · G', 'Fit · centre'], ['Delete', 'Remove from canvas'], ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Esc', 'Cancel / deselect']];
+  const kb = [['/', 'Search'], ['Enter · Shift+Enter', 'Add · add and explode'], ['Double-click · E', 'Explode node'], ['X', 'Collapse'], ['R', 'Related firms'], ['P · Shift+click', 'Shortest path'], ['B', 'Toggle bridges'], ['1 2 3', 'Organic / Tree / Radial'], ['V', 'Register: DFSA → Both → DIFC'], ['F · G', 'Fit · centre'], ['Delete', 'Remove from canvas'], ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / redo'], ['Esc', 'Cancel / deselect']];
   openModal(`<div class="mh"><h3>How to use</h3><button class="x" data-close>×</button></div>
+  <p><b>Registers:</b> the <b>DFSA · Both · DIFC</b> switch in the toolbar shows one register on its own or both combined. In <b>Both</b>, a DIFC entity matched to its DFSA firm (same normalised name) is joined by a blue dashed <i>same entity</i> link, and its directors that match the firm's Authorised Individuals by name get a <i>same person?</i> link.</p>
   <p>Search places a <b>seed</b>. The mint <b>+N</b> badge on a node is how many register connections are not yet shown: double-click (or click the badge) to <b>explode</b> it. Firms reveal their Authorised Individuals, funds and notices; individuals reveal every firm where they hold or held a function; funds reveal their manager, appointed agent and sub-funds. <b>Related firms</b> adds firms that share officers or a registered address.</p>
   <h4 style="margin:12px 0 6px;font-size:12px;color:var(--mute)">Shortcuts</h4><div class="grid2">${kb.map(([k, v]) => `<div class="kb"><kbd>${esc(k)}</kbd><span>${esc(v)}</span></div>`).join('')}</div>
   <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mute)">Links</h4>
-  <p style="margin:0">Solid grey: role (labels: LD director, SEO, FO finance, CO compliance, MLRO, SM senior manager); dashed grey: withdrawn role. Green: manages fund (dotted = sub-fund). Teal dashed: appointed agent. Purple dashed: shared officers (derived). Amber dotted: same registered address (derived). Red: linked prohibition.</p>
-  <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mute)">About the data</h4><p style="margin:0">Data is taken from the public DFSA Register and normalised into a graph. Derived links are inferred (shared officers by reference number, addresses by normalised text) and can be wrong — always check the official entry, linked from each node.</p>`);
+  <p style="margin:0">Solid grey: role (labels: LD director, SEO, FO finance, CO compliance, MLRO, SM senior manager); dashed grey: withdrawn role. Green: manages fund (dotted = sub-fund). Teal dashed: appointed agent. Purple dashed: shared officers (derived). Amber dotted: same registered address (derived). Red: linked prohibition. Rose: DIFC officer / shareholder (dashed = former). Blue dashed: DFSA ↔ DIFC match (derived).</p>
+  <h4 style="margin:14px 0 6px;font-size:12px;color:var(--mute)">About the data</h4><p style="margin:0">Data is taken from the public DFSA Register and normalised into a graph. Derived links are inferred (shared officers by reference number, addresses by normalised text) and can be wrong — always check the official entry, linked from each node.</p>
+  <p style="margin:8px 0 0">DIFC data covers only the entities captured or imported into this project — the DIFC register's data API is closed to crawlers, so there is no automatic DIFC scraper. People on the DIFC register have no reference numbers, so they are matched across entities by name; the same name can belong to different people.</p>`);
 }
 $('#bHelp').onclick = openHelp;
 
@@ -854,7 +951,7 @@ async function saveFile(name, data, mime) {
 }
 function viewJSON() {
   const ids = new Set(prevVis);
-  return JSON.stringify({ schema: 'dfsa-view/1', exportedAt: new Date().toISOString(), datasetUpdated: DS.meta.lastUpdated, sample: DS.meta.sample, filters: { roles: [...F.roles], withdrawn: F.withdrawn, firmTypes: [...F.firmTypes], endorsements: [...F.endorse] }, nodes: [...ids].map(id => ({ ...DS.nodes.get(id), x: Math.round(C.get(id).x), y: Math.round(C.get(id).y) })), edges: edgeRecs.map(r => r.e) }, null, 2);
+  return JSON.stringify({ schema: 'dfsa-view/1', exportedAt: new Date().toISOString(), datasetUpdated: DS.meta.lastUpdated, sample: DS.meta.sample, filters: { register: F.register, roles: [...F.roles], difcRoles: [...F.difcRoles], withdrawn: F.withdrawn, firmTypes: [...F.firmTypes], endorsements: [...F.endorse] }, nodes: [...ids].map(id => ({ ...DS.nodes.get(id), x: Math.round(C.get(id).x), y: Math.round(C.get(id).y) })), edges: edgeRecs.map(r => { const { _reg, ...e } = r.e; return e }) }, null, 2);
 }
 function buildSVG() {
   const b = bbox(prevVis, null); if (!b) return null;
@@ -867,7 +964,7 @@ function buildSVG() {
   clone.setAttribute('xmlns', NS); clone.setAttribute('viewBox', `0 0 ${W} ${H}`); clone.setAttribute('width', W); clone.setAttribute('height', H);
   clone.insertBefore(mk('rect', { x: 0, y: 0, width: W, height: H, fill: getComputedStyle(stage).backgroundColor }), clone.firstChild.nextSibling);
   const note = mk('text', { x: 16, y: H - 12, style: 'font:11px Inter,sans-serif;fill:#777' });
-  note.textContent = `Source: DFSA Public Register — dataset ${DS.meta.lastUpdated || ''}${DS.meta.sample ? ' (SAMPLE, fictitious)' : ''}. Not an official record.`;
+  note.textContent = `Source: ${F.register === 'DIFC' ? 'DIFC Public Register' : F.register === 'both' ? 'DFSA and DIFC Public Registers' : 'DFSA Public Register'} — DFSA data ${DS.meta.lastUpdated || ''}${DS.meta.sample ? ' (SAMPLE, fictitious)' : ''}. Not an official record.`;
   clone.append(note);
   return { str: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), W, H };
 }
@@ -879,13 +976,21 @@ async function exportPNG() {
   cv.toBlob(b => b ? saveFile('dfsa-network.png', b, 'image/png') : toast('Could not render PNG'), 'image/png');
 }
 /* ---- Excel ---- */
-async function downloadWorkbook() {
-  if (DS.origin === 'custom') { toast('Custom data loaded — use “Export current view to Excel”, or switch back to the published data'); return }
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const REG_LABEL = { dfsa: 'DFSA', difc: 'DIFC', both: 'DFSA + DIFC' };
+// Published workbooks are built by the GitHub Action (scripts/export-excel.mjs). When this browser
+// holds data the published files don't (a custom dataset or DIFC records added here) the
+// workbook is generated in the browser instead, so it always matches what you see.
+async function downloadWorkbook(reg) {
+  const date = (DS.meta.lastUpdated || '').slice(0, 10) || 'latest';
+  const fname = `${reg === 'both' ? 'dfsa-difc' : reg}-register-${date}${DS.meta.sample ? '-sample' : ''}.xlsx`;
+  if (DS.origin === 'custom' || (DS.origin === 'sample' && MANIFEST && !MANIFEST.xlsxSample) || (DS.localDifc && reg !== 'dfsa')) return exportDatasetExcel(reg, fname);
+  const path = (MANIFEST && MANIFEST.workbooks && MANIFEST.workbooks[reg]) || (reg === 'dfsa' ? 'data/dfsa-register.xlsx' : null);
   try {
-    const r = await fetch('data/dfsa-register.xlsx', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
-    const name = `dfsa-register-${(DS.meta.lastUpdated || '').slice(0, 10) || 'latest'}${DS.meta.sample ? '-sample' : ''}.xlsx`;
-    saveFile(name, await r.blob(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  } catch (e) { toast('The workbook is not available here — run npm run build, or use “Export current view to Excel”') }
+    if (!path) throw new Error('missing');
+    const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+    saveFile(fname, await r.blob(), XLSX_MIME);
+  } catch (e) { toast('Published workbook not available here — building it in the browser'); exportDatasetExcel(reg, fname) }
 }
 let xlsxLib = null;
 function loadXLSX() {
@@ -894,43 +999,104 @@ function loadXLSX() {
   xlsxLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => res(window.XLSX); s.onerror = () => { xlsxLib = null; rej(new Error('could not load the Excel library')) }; document.head.append(s) });
   return xlsxLib;
 }
+function entityRow(id) {
+  const n = DS.nodes.get(id) || {}, t = vtype(n);
+  return {
+    Register: regOf(n), Type: TYPE_NAME[t], Reference: n.type === 'difc_entity' ? (n.regNo || '') : (n.ref || ''), Name: n.name, Status: n.status || '',
+    'Firm type / category': n.firmType || (n.type === 'difc_entity' ? n.category : '') || '', 'Fund category': n.type === 'fund' ? n.category || '' : '', 'Fund type': n.fundType || '',
+    'Legal status / structure': n.legalStatus || n.legalStructure || '', 'Licence type (DIFC)': n.licenseType || '', 'Licensed / registered': n.licensedOn || n.registeredOn || n.date || '',
+    'Dissolved (DIFC)': n.dissolvedOn || '', 'Trading name': n.tradingName || '', Address: n.address || '', Endorsements: (n.endorsements || []).join('; '),
+    'Financial services / activities': (n.activities || []).join('; '), Restriction: n.restriction || '', 'Bridge score': bridgeScore(id) || '',
+    'Register / document URL': DS.meta.sample || n.urlGuessed ? '' : (n.url || ''),
+  };
+}
+function linkRow(e) {
+  const a = DS.nodes.get(e.source) || {}, b = DS.nodes.get(e.target) || {}, rf = n => n.type === 'difc_entity' ? '#' + n.regNo : n.ref || '';
+  return {
+    'From register': regOf(a), 'From ref': rf(a), From: a.name, Relationship: e.type.replace(/_/g, ' ').toLowerCase(), 'To register': regOf(b), 'To ref': rf(b), To: b.name,
+    'Functions / roles': (e.functions || e.roles || []).join(', '), Status: e.status || '', From_date: e.from || '', To_date: e.to || '', Basis: e.basis || '', Derived: e.derived ? 'yes' : '', 'Shared officers': e.count || '',
+  };
+}
+async function writeXLSX(ents, links, about, fname) {
+  let X; try { toast('Preparing Excel…'); X = await loadXLSX() } catch (e) { return toast('Excel export needs internet access: ' + e.message) }
+  const wb = X.utils.book_new();
+  const add = (rows, name, widths) => { const ws = X.utils.json_to_sheet(rows.length ? rows : [{ '': 'No rows' }]); ws['!cols'] = widths.map(w => ({ wch: w })); if (rows.length) ws['!autofilter'] = { ref: ws['!ref'] }; X.utils.book_append_sheet(wb, ws, name) };
+  add(ents.sort((a, b) => a.Register.localeCompare(b.Register) || a.Type.localeCompare(b.Type) || String(a.Name).localeCompare(String(b.Name))), 'Entities', [8, 16, 12, 42, 14, 22, 18, 14, 24, 14, 14, 12, 24, 44, 40, 50, 20, 10, 50]);
+  add(links, 'Relationships', [8, 11, 38, 18, 8, 11, 38, 40, 10, 12, 12, 20, 8, 10]);
+  add(about, 'About', [18, 110]);
+  saveFile(fname, new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: XLSX_MIME }), XLSX_MIME);
+}
+function aboutRows(scope, withDfsa, withDifc, nEnt, nLink) {
+  return [
+    { Item: 'Scope', Value: scope },
+    ...(withDfsa ? [{ Item: 'DFSA source', Value: REGISTER + ' — updated ' + (DS.meta.lastUpdated || '') }] : []),
+    ...(withDifc ? [{ Item: 'DIFC source', Value: DIFC_REGISTER + ` — ${DS.difcN} entities captured or imported (not the full register)${DS.localDifc ? `, ${DS.localDifc} added in this browser` : ''}` }] : []),
+    { Item: 'Exported', Value: new Date().toISOString() }, { Item: 'Entities / links', Value: `${nEnt} / ${nLink}` },
+    { Item: 'Notice', Value: (DS.meta.sample ? 'SAMPLE DATA — fictitious. ' : '') + 'Research and visualisation only; not an official record. Derived links (shared officers, addresses, DFSA ↔ DIFC matches) are inferred and can be wrong.' }];
+}
+async function exportDatasetExcel(reg, fname) {
+  const want = reg === 'both' ? null : reg.toUpperCase();
+  const ids = [...DS.nodes.keys()].filter(id => { const n = DS.nodes.get(id); return !want || regOf(n) === want || (want === 'DIFC' && DS.adj.get(id).some(e => e.type === 'DIFC_ROLE' && e.source === id)) });
+  const edges = DS.edges.filter(e => !want || e._reg === want);
+  await writeXLSX(ids.map(entityRow), edges.map(linkRow), aboutRows(`${REG_LABEL[reg]} register${reg === 'both' ? 's' : ''} — full dataset`, reg !== 'difc', reg !== 'dfsa', ids.length, edges.length), fname);
+}
 async function exportViewExcel() {
   if (!prevVis.size) return toast('Nothing on the canvas to export');
-  let X; try { toast('Preparing Excel…'); X = await loadXLSX() } catch (e) { return toast('Excel export needs internet access: ' + e.message) }
-  const ids = [...prevVis], nd = id => DS.nodes.get(id) || {};
-  const ents = ids.map(id => { const n = nd(id), t = vtype(n); return {
-    Type: TYPE_NAME[t], Reference: n.ref || '', Name: n.name, Status: n.status || '', 'Firm type': n.firmType || '', 'Fund category': n.category || '', 'Fund type': n.fundType || '',
-    'Legal status': n.legalStatus || '', 'Licensed / registered': n.licensedOn || n.registeredOn || n.date || '', Address: n.address || '', Endorsements: (n.endorsements || []).join('; '),
-    'Financial services': (n.activities || []).join('; '), Restriction: n.restriction || '', 'Bridge score': bridgeScore(id) || '', 'Register / document URL': DS.meta.sample || n.urlGuessed ? '' : (n.url || '') } });
-  const links = edgeRecs.map(r => { const e = r.e, a = nd(e.source), b = nd(e.target); return {
-    'From ref': a.ref || '', From: a.name, Relationship: e.type.replace(/_/g, ' ').toLowerCase(), 'To ref': b.ref || '', To: b.name,
-    Functions: (e.functions || []).join(', '), Status: e.status || '', From_date: e.from || '', To_date: e.to || '', Basis: e.basis || '', Derived: e.derived ? 'yes' : '', 'Shared officers': e.count || '' } });
-  const about = [
-    { Item: 'Source', Value: 'DFSA Public Register — https://www.dfsa.ae/public-register/' }, { Item: 'Dataset updated', Value: DS.meta.lastUpdated || '' },
-    { Item: 'Exported', Value: new Date().toISOString() }, { Item: 'Nodes / links', Value: `${ents.length} / ${links.length}` },
-    { Item: 'Filters', Value: `roles: ${[...F.roles].join(', ')}; withdrawn: ${F.withdrawn ? 'shown' : 'hidden'}; firm types: ${[...F.firmTypes].join(', ')}${F.endorse.size ? '; endorsements: ' + [...F.endorse].join(', ') : ''}` },
-    { Item: 'Notice', Value: (DS.meta.sample ? 'SAMPLE DATA — fictitious. ' : '') + 'Research and visualisation only; not an official record. Derived links are inferred.' } ];
-  const wb = X.utils.book_new();
-  const add = (rows, name, widths) => { const ws = X.utils.json_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); if (rows.length) ws['!autofilter'] = { ref: ws['!ref'] }; X.utils.book_append_sheet(wb, ws, name) };
-  add(ents.sort((a, b) => a.Type.localeCompare(b.Type) || a.Name.localeCompare(b.Name)), 'Entities', [16, 12, 42, 14, 22, 20, 14, 24, 14, 44, 40, 50, 20, 10, 50]);
-  add(links, 'Relationships', [11, 38, 18, 11, 38, 44, 11, 12, 12, 18, 8, 10]);
-  add(about, 'About', [16, 110]);
-  const buf = X.write(wb, { type: 'array', bookType: 'xlsx' });
+  const about = aboutRows(`Current view (${F.register === 'both' ? 'DFSA + DIFC' : F.register})`, F.register !== 'DIFC', F.register !== 'DFSA', prevVis.size, edgeRecs.length);
+  about.push({ Item: 'Filters', Value: `roles: ${[...F.roles].join(', ')}; DIFC roles: ${[...F.difcRoles].join(', ')}; withdrawn / former: ${F.withdrawn ? 'shown' : 'hidden'}; firm types: ${[...F.firmTypes].join(', ')}${F.endorse.size ? '; endorsements: ' + [...F.endorse].join(', ') : ''}` });
   const seed = seeds()[0]; const nm = seed ? (DS.nodes.get(seed).name || '').replace(/[^\w]+/g, '-').slice(0, 40) : 'view';
-  saveFile(`dfsa-view-${nm}.xlsx`, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  await writeXLSX([...prevVis].map(entityRow), edgeRecs.map(r => linkRow(r.e)), about, `${F.register === 'both' ? 'dfsa-difc' : F.register.toLowerCase()}-view-${nm}.xlsx`);
+}
+/* ---- DIFC records added in this browser ---- */
+const loadLocalDifc = () => { try { return JSON.parse(localStorage.getItem(LOCAL_DIFC) || '[]') } catch (e) { return [] } };
+function withLocalDifc(g) {
+  const local = loadLocalDifc(); if (!local.length) return { g, n: 0 };
+  try { return { g: Nz.normalize(g, { difc: local, difcUpdated: local.map(r => r.capturedAt || '').sort().pop() || g.difcUpdated }), n: local.length } } catch (e) { console.warn(e); return { g, n: 0 } }
+}
+function reloadWith() {
+  const snap = snapCanvas(); const { g, n } = withLocalDifc(BASE.g);
+  startWith(g, BASE.origin, snap); DS.localDifc = n; refreshChrome();
+}
+function addDifcRecords(text, label) {
+  if (!DP) return toast('DIFC parser not loaded');
+  let recs; try { recs = DP.toRecords(text) } catch (e) { return toast('Could not read DIFC records: ' + e.message) }
+  if (!recs.length) return toast(`No DIFC register records found in ${label}`);
+  const today = new Date().toISOString().slice(0, 10);
+  const merged = DP.mergeAll([...loadLocalDifc(), ...recs.map(r => ({ ...r, capturedAt: r.capturedAt || today }))]);
+  try { localStorage.setItem(LOCAL_DIFC, JSON.stringify(merged)) } catch (e) { toast('Browser storage is full — records kept for this session only') }
+  if (F.register === 'DFSA') { F.register = 'both'; try { localStorage.setItem(viewKey, 'both') } catch (e) { } }
+  reloadWith();
+  toast(`Added ${recs.length} DIFC record${recs.length > 1 ? 's' : ''} from ${label} · ${merged.length} held in this browser`);
+  const first = recs.length === 1 && recs[0].regNo && DS.nodes.get('D' + recs[0].regNo);
+  if (first) seed(first.id, { explodeIt: true });
+}
+function pasteDifc() {
+  openModal(`<div class="mh"><h3>Add DIFC register records</h3><button class="x" data-close>×</button></div>
+  <p class="muted" style="margin:0 0 8px">Open a company page on <a href="${DIFC_REGISTER}" target="_blank" rel="noopener">difc.com/business/public-register</a>, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd> then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste it here — directors, shareholders, secretary and former officers are picked up. Search-result cards, a capture-tool export (JSON) or CSV with a <code>registered_number</code> column also work.</p>
+  <textarea class="in" id="pdD" rows="11" placeholder="Registered #1234&#10;Example Holdings Limited&#10;Active&#10;Non - financial&#10;Entity Overview&#10;…"></textarea><div class="err" id="pdDE"></div>
+  <div class="mfoot"><button class="b" data-close>Cancel</button><button class="b pri" id="pdDGo">Add to network</button></div>`);
+  $('#pdDGo').onclick = () => { const t = $('#pdD').value; if (!t.trim()) { $('#pdDE').textContent = 'Paste a DIFC page first.'; return } if (!DP.toRecords(t).length) { $('#pdDE').textContent = 'No “Registered #…” entry found in that text.'; return } closeModal(); addDifcRecords(t, 'pasted text') };
+}
+function openCapture() {
+  openModal(`<div class="mh"><h3>DIFC capture tool</h3><button class="x" data-close>×</button></div>
+  <p style="margin:0 0 8px">A bookmark you click while browsing the <a href="${DIFC_REGISTER}" target="_blank" rel="noopener">DIFC Public Register</a>. It records the companies you open or search for — full company pages include directors, shareholders, secretary and former officers — and downloads them as a file for this explorer.</p>
+  <p class="muted" style="margin:0 0 8px">It only reads pages you open yourself: no automatic crawling (the register's data API is closed to crawlers). To publish what you capture for everyone using this site, upload the file to <code>data/difc/</code> in the GitHub repository; the site and the DIFC / combined Excel workbooks rebuild automatically.</p>
+  <div class="mfoot"><button class="b" data-close>Close</button><a class="b pri" href="difc-capture.html" target="_blank" rel="noopener">Set up the capture tool ↗</a></div>`);
 }
 function useData(text, label) {
+  if (DP && DP.looksLikeDifc(text)) return addDifcRecords(text, label);
   let g;
   try { g = Nz.normalize(text, { lastUpdated: new Date().toISOString() }) } catch (e) { return toast('Could not read the data: ' + e.message) }
   const errs = Nz.validate(g); if (errs.length) return toast('Invalid dataset: ' + errs[0]);
   if (!g.nodes.length) return toast('No register records found in that file');
   try { localStorage.setItem('dfsa-explorer:custom-data', JSON.stringify(g)) } catch (e) { toast('Loaded for this session (too large to remember)') }
-  startWith(g, 'custom'); toast(`Loaded ${label}: ${g.nodes.length} nodes, ${g.edges.length} links`);
+  BASE = { g, origin: 'custom' }; startWith(g, 'custom'); toast(`Loaded ${label}: ${g.nodes.length} nodes, ${g.edges.length} links`);
 }
 $('#fileIn').addEventListener('change', async e => { const f = e.target.files[0]; if (f) useData(await f.text(), f.name); e.target.value = '' });
+$('#difcIn').addEventListener('change', async e => { for (const f of e.target.files) addDifcRecords(await f.text(), f.name); e.target.value = '' });
 function pasteData() {
   openModal(`<div class="mh"><h3>Paste register data</h3><button class="x" data-close>×</button></div>
-  <p class="muted" style="margin:0 0 8px">Accepts a <code>dfsa-graph.json</code>, raw register records (<code>{firms, individuals, funds, passportedFunds, prohibited}</code>) or CSV with columns such as <code>type, ref, name, firm_ref, functions, status, effective_date, withdrawal_date, address, fund_manager</code>.</p>
+  <p class="muted" style="margin:0 0 8px">Accepts a <code>dfsa-graph.json</code>, raw register records (<code>{firms, individuals, funds, passportedFunds, prohibited}</code>) or CSV with columns such as <code>type, ref, name, firm_ref, functions, status, effective_date, withdrawal_date, address, fund_manager</code>. DIFC register text, capture files or DIFC CSV are added to the current network instead.</p>
   <textarea class="in" id="pd" rows="12" placeholder="type,ref,name,firm_ref,functions,status&#10;individual,I012345,Ms Example,F001234,Licensed Director,Authorised Individuals"></textarea><div class="err" id="pdE"></div>
   <div class="mfoot"><button class="b" data-close>Cancel</button><button class="b pri" id="pdGo">Load</button></div>`);
   $('#pdGo').onclick = () => { const t = $('#pd').value; if (!t.trim()) { $('#pdE').textContent = 'Paste something first.'; return } closeModal(); useData(t, 'pasted data') };
@@ -939,19 +1105,30 @@ $('#bData').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); 
   'Dataset', ['Load file (JSON or CSV)…', '', () => $('#fileIn').click()], ['Paste records…', '', pasteData],
   ['Use published register data', '', () => { try { localStorage.removeItem('dfsa-explorer:custom-data') } catch (e) { } boot(true) }],
   ['Use bundled sample', '', () => boot(true, 'sample')],
-  ['Download dataset (JSON)', '', () => saveFile('dfsa-graph.json', JSON.stringify({ schema: Nz.SCHEMA, lastUpdated: DS.meta.lastUpdated, sample: DS.meta.sample, nodes: [...DS.nodes.values()], edges: DS.edges }), 'application/json')],
-  '-', 'Excel', ['Download full register workbook (.xlsx)', '', downloadWorkbook], ['Export current view to Excel', '', exportViewExcel],
+  ['Download dataset (JSON)', '', () => saveFile('dfsa-graph.json', JSON.stringify({ schema: Nz.SCHEMA, lastUpdated: DS.meta.lastUpdated, difcUpdated: DS.meta.difcUpdated || undefined, sample: DS.meta.sample, nodes: [...DS.nodes.values()], edges: DS.edges.map(({ _reg, ...e }) => e) }), 'application/json')],
+  '-', 'DIFC register', ['Add DIFC records (capture file, CSV, text)…', '', () => $('#difcIn').click()], ['Paste a DIFC company page…', '', pasteDifc], ['DIFC capture tool…', '', openCapture],
+  DS.localDifc ? [`Download the ${DS.localDifc} DIFC record${DS.localDifc > 1 ? 's' : ''} added here`, '', () => saveFile(`difc-records-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(DP.exportFile(loadLocalDifc()), null, 1), 'application/json')] : null,
+  DS.localDifc ? ['Remove DIFC records added in this browser', '', () => { try { localStorage.removeItem(LOCAL_DIFC) } catch (e) { } reloadWith(); toast('Removed DIFC records added in this browser') }] : null,
+  '-', 'Excel workbook', ['DFSA register (.xlsx)', '', () => downloadWorkbook('dfsa')], ['DIFC register (.xlsx)', '', () => downloadWorkbook('difc')], ['DFSA + DIFC combined (.xlsx)', '', () => downloadWorkbook('both')], ['Current view (.xlsx)', '', exportViewExcel],
   '-', 'Export view', ['View as JSON', '', () => saveFile('dfsa-view.json', viewJSON(), 'application/json')], ['SVG image', '', () => { const s = buildSVG(); s ? saveFile('dfsa-network.svg', s.str, 'image/svg+xml') : toast('Nothing to export') }], ['PNG image', '', exportPNG],
   '-', ['Clear canvas', '', () => { mutate(() => { C.clear(); selected = null; focusId = null; PATH = null }); try { history.replaceState(null, '', location.pathname + location.search) } catch (e) { } }],
 ], r.left, r.bottom + 6) };
 
 /* ================= boot ================= */
-function startWith(g, origin) {
+let BASE = null, MANIFEST = null;
+function startWith(g, origin, snap) {
   loadDataset(g, origin);
+  if (snap) { // same network with DIFC records added or removed: keep the canvas and the view
+    okCache = new Map(); const keepSel = selected;
+    restoreCanvas(snap, true); selected = keepSel && DS.nodes.has(keepSel) ? keepSel : null;
+    update({ layout: false }); return;
+  }
   C.clear(); nodeEls.forEach(el => el.remove()); nodeEls.clear(); prevVis = new Set(); selected = null; focusId = null; PATH = null; undoS.length = 0; redoS.length = 0;
   view = { x: stage.clientWidth / 2, y: stage.clientHeight / 2, k: 1 }; applyView();
+  try { const v = localStorage.getItem(viewKey); if (['DFSA', 'DIFC', 'both'].includes(v)) F.register = v } catch (e) { }
   const hash = decodeURIComponent(location.hash.slice(1));
   const restored = restoreSession();
+  if (hash && DS.nodes.has(hash) && !regNodeOK(hash)) F.register = 'both';
   if (hash && DS.nodes.has(hash)) { if (!C.has(hash)) C.set(hash, { id: hash, parent: null, collapsed: false, x: 0, y: 0 }); selected = hash; focusId = hash; update({ fit: true, fitDelay: 560, noAnchor: true }); if (!restored) setTimeout(() => explode(hash), 80); return }
   if (!restored && DS.meta.sample) { const s = DS.nodes.has('F900102') ? 'F900102' : [...DS.nodes.keys()][0]; C.set(s, { id: s, parent: null, collapsed: false, x: 0, y: 0 }); update({ noAnchor: true }); setTimeout(() => { explode(s); setTimeout(fitView, 600) }, 50); return }
   update({ fit: true, fitDelay: 560, noAnchor: true });
@@ -963,6 +1140,7 @@ async function boot(reset, force) {
   let g = null, origin = 'published';
   if (!want && !reset) { try { const c = localStorage.getItem('dfsa-explorer:custom-data'); if (c) { g = JSON.parse(c); origin = 'custom' } } catch (e) { } }
   let manifest = null; try { manifest = await fetchJSON('data/manifest.json') } catch (e) { }
+  MANIFEST = manifest;
   if (!g && want !== 'sample' && (!manifest || manifest.graph)) { try { const d = await fetchJSON('data/dfsa-graph.json'); if (!Nz.validate(d).length && d.nodes.length) g = d } catch (e) { } }
   if (!g) { try { g = await fetchJSON('data/dfsa-sample.json'); origin = 'sample' } catch (e) { } }
   if (!g && window.DFSA_EMBEDDED) { g = window.DFSA_EMBEDDED; origin = 'sample' }
@@ -970,12 +1148,27 @@ async function boot(reset, force) {
     $('#empty').innerHTML = `<h2>No dataset found</h2><p>The app could not load <code>data/dfsa-graph.json</code> or the bundled sample. If you opened <code>index.html</code> straight from disk, browsers block those requests: run <code>npm run serve</code> (or any static server), or load a file below.</p><div class="chips"><button class="b pri" id="eLoad">Load a dataset file</button><button class="b" id="ePaste">Paste records</button></div>`;
     $('#empty').classList.add('on'); $('#eLoad').onclick = () => $('#fileIn').click(); $('#ePaste').onclick = pasteData; return;
   }
-  startWith(g, origin);
+  BASE = { g, origin };
+  const { g: g2, n } = withLocalDifc(g);
+  startWith(g2, origin); if (n) { DS.localDifc = n; refreshChrome() }
 }
+/* ================= register view: DFSA · Both · DIFC ================= */
+function setRegister(r) {
+  if (r === F.register || !['DFSA', 'DIFC', 'both'].includes(r)) return;
+  F.register = r; okCache = new Map(); try { localStorage.setItem(viewKey, r) } catch (e) { }
+  if (selected && !regNodeOK(selected)) selected = null;
+  if (PATH && PATH.nodes.some(id => !regNodeOK(id))) PATH = null;
+  update({ fit: true, fitDelay: 540, noAnchor: true });
+  if ($('#filters').classList.contains('on')) renderFilters();
+  if ($('#bridgePop').classList.contains('on')) renderBridgePop();
+  const hidden = [...C.keys()].filter(id => !regNodeOK(id)).length;
+  toast(r === 'both' ? 'Showing DFSA and DIFC registers combined' : `Showing the ${r} register only${hidden ? ` · ${hidden} node${hidden > 1 ? 's' : ''} from the other register hidden` : ''}`);
+}
+$$('.seg button[data-reg]').forEach(b => b.onclick = () => setRegister(b.dataset.reg));
 window.addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (DS && DS.nodes.has(h) && h !== selected) seed(h) });
 new ResizeObserver(() => applyView()).observe(stage);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (DS && prevVis.size) update({ layout: layoutMode === 'force' ? undefined : true }) });
 if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { window.__dl = d || null }).catch(() => { });
-window.DFSAExplorer = { seed, explode, collapse, select, shortestPath: (a, b) => runPath(a, b), getDataset: () => DS, setLayout, fit: fitView };
+window.DFSAExplorer = { seed, explode, collapse, select, shortestPath: (a, b) => runPath(a, b), getDataset: () => DS, setLayout, setRegister, addDifcRecords, fit: fitView };
 boot();
 }

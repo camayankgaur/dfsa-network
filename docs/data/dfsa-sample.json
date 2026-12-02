@@ -3,20 +3,25 @@
  "lastUpdated": "2026-12-02T00:00:00Z",
  "source": "https://www.dfsa.ae/public-register/",
  "sample": true,
- "notes": "SAMPLE DATA — every entity is fictitious and for demonstration only. Run the GitHub Action to load the public DFSA register.",
+ "notes": "SAMPLE DATA — every entity is fictitious and for demonstration only. Run the GitHub Action to load the public DFSA register; add DIFC records under data/difc/.",
  "counts": {
   "firm": 15,
   "individual": 28,
   "fund": 7,
   "passported_fund": 3,
   "prohibited": 2,
+  "difc_entity": 9,
   "notice": 3,
-  "RELATED_ENTITY": 19,
+  "difc_person": 12,
+  "RELATED_ENTITY": 29,
   "HOLDS_ROLE_AT": 44,
   "MANAGES_FUND": 10,
   "HAS_SUB_FUND": 3,
   "APPOINTED_AGENT": 3,
-  "SHARED_ADDRESS": 4
+  "DIFC_ROLE": 25,
+  "SAME_ENTITY": 4,
+  "SAME_PERSON": 7,
+  "SHARED_ADDRESS": 14
  },
  "nodes": [
   {
@@ -39,7 +44,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/falconridge-capital-difc-limited",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900102",
@@ -62,7 +68,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/saffron-dune-asset-management-ltd",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900103",
@@ -83,7 +90,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/saffron-dune-advisory-ltd",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900104",
@@ -106,7 +114,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/meridian-lattice-partners-limited",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900105",
@@ -129,7 +138,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/qamar-harbour-bank-difc-branch",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900106",
@@ -150,7 +160,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/northgate-trustee-services-limited",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900107",
@@ -169,7 +180,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/oasis-ledger-auditors-llp",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900108",
@@ -186,7 +198,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/cobalt-reach-corporate-services-ltd",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900109",
@@ -203,7 +216,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/halcyon-exchange-limited",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900110",
@@ -226,7 +240,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/tamarind-wealth-difc-limited",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900111",
@@ -243,7 +258,8 @@
    "status": "Withdrawn",
    "url": "https://www.dfsa.ae/public-register/firms/juniper-crest-capital-ltd",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "F900112",
@@ -263,7 +279,8 @@
    "status": "Active",
    "url": "https://www.dfsa.ae/public-register/firms/azure-meadow-fund-services-limited",
    "urlGuessed": true,
-   "external": false
+   "external": false,
+   "register": "DFSA"
   },
   {
    "id": "I900201",
@@ -272,7 +289,8 @@
    "name": "Ms Leila Haddad-Morton",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-leila-haddad-morton",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900202",
@@ -281,7 +299,8 @@
    "name": "Mr Daniel Okafor",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-daniel-okafor",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900203",
@@ -290,7 +309,8 @@
    "name": "Mr Rohan Mehta",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-rohan-mehta",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900204",
@@ -299,7 +319,8 @@
    "name": "Ms Sara Lindqvist",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-sara-lindqvist",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900205",
@@ -308,7 +329,8 @@
    "name": "Mr Omar Al Nuaimi",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-omar-al-nuaimi",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900206",
@@ -317,7 +339,8 @@
    "name": "Ms Priya Raman",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-priya-raman",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900207",
@@ -326,7 +349,8 @@
    "name": "Mr Tomasz Nowak",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-tomasz-nowak",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900208",
@@ -335,7 +359,8 @@
    "name": "Mr Karim Haddad",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-karim-haddad",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900209",
@@ -344,7 +369,8 @@
    "name": "Ms Hannah Brooks",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-hannah-brooks",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900210",
@@ -353,7 +379,8 @@
    "name": "Mr Yusuf Rahimi",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-yusuf-rahimi",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900211",
@@ -362,7 +389,8 @@
    "name": "Mr Ahmed Saeed Bin Hamad",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-ahmed-saeed-bin-hamad",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900212",
@@ -371,7 +399,8 @@
    "name": "Ms Claire Dubois",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-claire-dubois",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900213",
@@ -380,7 +409,8 @@
    "name": "Mr Vikram Iyer",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-vikram-iyer",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900214",
@@ -389,7 +419,8 @@
    "name": "Mr Julian Ashford",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-julian-ashford",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900215",
@@ -398,7 +429,8 @@
    "name": "Ms Fatima Al Zarooni",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-fatima-al-zarooni",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900216",
@@ -407,7 +439,8 @@
    "name": "Mr George Petrou",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-george-petrou",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900217",
@@ -416,7 +449,8 @@
    "name": "Ms Nadia Karam",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-nadia-karam",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900218",
@@ -425,7 +459,8 @@
    "name": "Mr Ben Carter",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-ben-carter",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900219",
@@ -434,7 +469,8 @@
    "name": "Mr Sameer Kapoor",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-sameer-kapoor",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900220",
@@ -443,7 +479,8 @@
    "name": "Ms Elena Rossi",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-elena-rossi",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900221",
@@ -452,7 +489,8 @@
    "name": "Mr Imran Siddiqui",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-imran-siddiqui",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900222",
@@ -461,7 +499,8 @@
    "name": "Ms Mariam Al Ali",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-mariam-al-ali",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900223",
@@ -470,7 +509,8 @@
    "name": "Mr Lucas Meyer",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-lucas-meyer",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900224",
@@ -479,7 +519,8 @@
    "name": "Mr Hassan Qureshi",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-hassan-qureshi",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900225",
@@ -489,7 +530,8 @@
    "status": "Withdrawn",
    "restriction": "Prohibited",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-restricted-sample-person",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900226",
@@ -498,7 +540,8 @@
    "name": "Ms Aisha Mansour",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-aisha-mansour",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900227",
@@ -507,7 +550,8 @@
    "name": "Mr Peter Lang",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/mr-peter-lang",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "I900228",
@@ -516,7 +560,8 @@
    "name": "Ms Ingrid Holm",
    "status": "Authorised",
    "url": "https://www.dfsa.ae/public-register/individuals/ms-ingrid-holm",
-   "urlGuessed": true
+   "urlGuessed": true,
+   "register": "DFSA"
   },
   {
    "id": "C900301",
@@ -530,7 +575,8 @@
    "domicile": "DIFC",
    "registeredOn": "2017-10-20",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900302",
@@ -544,7 +590,8 @@
    "domicile": "DIFC",
    "registeredOn": "2019-01-15",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900302A",
@@ -563,7 +610,8 @@
    "regulator": "DFSA",
    "registeredOn": "2019-01-15",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900302B",
@@ -577,7 +625,8 @@
    "domicile": "DIFC",
    "registeredOn": "2020-03-02",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900302C",
@@ -591,7 +640,8 @@
    "domicile": "DIFC",
    "registeredOn": "2023-11-11",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900303",
@@ -605,7 +655,8 @@
    "domicile": "DIFC",
    "registeredOn": "2022-08-08",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900304",
@@ -619,7 +670,8 @@
    "domicile": "DIFC",
    "registeredOn": "2019-01-30",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "C900305",
@@ -633,7 +685,8 @@
    "domicile": "DIFC",
    "registeredOn": "2021-04-14",
    "status": "Active",
-   "url": "https://www.dfsa.ae/public-register/funds"
+   "url": "https://www.dfsa.ae/public-register/funds",
+   "register": "DFSA"
   },
   {
    "id": "PF-900002",
@@ -650,7 +703,8 @@
    "regulator": "DFSA",
    "registeredOn": "2023-05-09",
    "status": "Passported Fund (Active)",
-   "url": "https://www.dfsa.ae/public-register/passport-funds/900002"
+   "url": "https://www.dfsa.ae/public-register/passport-funds/900002",
+   "register": "DFSA"
   },
   {
    "id": "PF-900003",
@@ -668,10 +722,11 @@
    "regulator": "FSRA",
    "registeredOn": "2024-10-01",
    "status": "Passported Fund (Active)",
-   "url": "https://www.dfsa.ae/public-register/passport-funds/900003"
+   "url": "https://www.dfsa.ae/public-register/passport-funds/900003",
+   "register": "DFSA"
   },
   {
-   "id": "P-dn-sample-2022-07",
+   "id": "P-mr-restricted-sample-person-21-sep-2022",
    "type": "prohibited",
    "name": "Mr Restricted Sample Person",
    "status": "Prohibited",
@@ -680,10 +735,11 @@
    "date": "2022-09-21",
    "pendingReview": false,
    "individualRef": "I900225",
-   "url": "https://www.dfsa.ae/public-register/prohibited-individuals"
+   "url": "https://www.dfsa.ae/public-register/prohibited-individuals",
+   "register": "DFSA"
   },
   {
-   "id": "P-dn-sample-2024-02",
+   "id": "P-ms-prohibited-sample-two-05-mar-2024",
    "type": "prohibited",
    "name": "Ms Prohibited Sample Two",
    "status": "Restricted",
@@ -691,42 +747,242 @@
    "decisionRef": "DN-SAMPLE-2024-02",
    "date": "2024-03-05",
    "pendingReview": true,
-   "url": "https://www.dfsa.ae/public-register/prohibited-individuals"
+   "url": "https://www.dfsa.ae/public-register/prohibited-individuals",
+   "register": "DFSA"
+  },
+  {
+   "id": "D99101",
+   "type": "difc_entity",
+   "ref": "#99101",
+   "regNo": "99101",
+   "name": "Falconridge Capital (DIFC) Limited",
+   "status": "Active",
+   "inactive": false,
+   "category": "Financial-related",
+   "licenseType": "Regulated",
+   "legalStructure": "Private Company",
+   "activities": [
+    "Managing a Collective Investment Fund"
+   ],
+   "address": "Level 12, Lattice Tower, Dubai International Financial Centre, PO Box 900100, Dubai, UAE",
+   "registeredOn": "2016-02-01",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99102",
+   "type": "difc_entity",
+   "ref": "#99102",
+   "regNo": "99102",
+   "name": "Saffron Dune Asset Management Ltd",
+   "tradingName": "Saffron Dune",
+   "status": "Active",
+   "inactive": false,
+   "category": "Financial-related",
+   "licenseType": "Regulated",
+   "legalStructure": "Private Company",
+   "activities": [
+    "Managing Assets",
+    "Managing a Collective Investment Fund"
+   ],
+   "address": "Office 704, Saffron Court, DIFC, PO Box 900200, Dubai, UAE",
+   "registeredOn": "2018-08-20",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99150",
+   "type": "difc_entity",
+   "ref": "#99150",
+   "regNo": "99150",
+   "name": "Saffron Dune Holdings Limited",
+   "status": "Active",
+   "inactive": false,
+   "category": "Non-financial",
+   "licenseType": "Non Regulated",
+   "legalStructure": "Private Company",
+   "activities": [
+    "Holding Company"
+   ],
+   "address": "Office 704, Saffron Court, DIFC, PO Box 900200, Dubai, UAE",
+   "registeredOn": "2018-05-10",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99151",
+   "type": "difc_entity",
+   "ref": "#99151",
+   "regNo": "99151",
+   "name": "Saffron Dune Real Estate SPV Limited",
+   "status": "Active",
+   "inactive": false,
+   "category": "Non-financial",
+   "licenseType": "Non Regulated",
+   "legalStructure": "Special Purpose Company",
+   "activities": [
+    "Special Purpose Vehicle"
+   ],
+   "address": "Unit 3, Level 2, Cobalt House, DIFC, PO Box 900800, Dubai, UAE",
+   "registeredOn": "2021-03-15",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99152",
+   "type": "difc_entity",
+   "ref": "#99152",
+   "regNo": "99152",
+   "name": "Lattice Infrastructure Holdings Ltd",
+   "status": "Active",
+   "inactive": false,
+   "category": "Non-financial",
+   "licenseType": "Non Regulated",
+   "legalStructure": "Private Company",
+   "activities": [
+    "Holding Company"
+   ],
+   "address": "Unit 14, Level 3, Gate Annex, Dubai International Financial Centre, Dubai, United Arab Emirates",
+   "registeredOn": "2022-11-01",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99153",
+   "type": "difc_entity",
+   "ref": "#99153",
+   "regNo": "99153",
+   "name": "Falconridge Holdings Limited",
+   "status": "Active",
+   "inactive": false,
+   "category": "Non-financial",
+   "licenseType": "Non Regulated",
+   "legalStructure": "Private Company",
+   "activities": [
+    "Holding Company"
+   ],
+   "address": "Level 12, Lattice Tower, Dubai International Financial Centre, PO Box 900100, Dubai, UAE",
+   "registeredOn": "2015-12-01",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99160",
+   "type": "difc_entity",
+   "ref": "#99160",
+   "regNo": "99160",
+   "name": "Qamar Harbour Bank",
+   "tradingName": "Qamar Harbour Bank (DIFC Branch)",
+   "status": "Active",
+   "inactive": false,
+   "category": "Financial-related",
+   "licenseType": "Regulated",
+   "legalStructure": "Recognised Company",
+   "activities": [
+    "Accepting Deposits",
+    "Providing Credit"
+   ],
+   "address": "Level 30, Harbour Spire, Dubai International Financial Centre, Dubai, United Arab Emirates",
+   "registeredOn": "2011-10-01",
+   "incorporatedIn": "Bahrain",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99170",
+   "type": "difc_entity",
+   "ref": "#99170",
+   "regNo": "99170",
+   "name": "Juniper Crest Capital Ltd",
+   "status": "Dissolved",
+   "inactive": true,
+   "category": "Financial-related",
+   "licenseType": "Regulated",
+   "legalStructure": "Private Company",
+   "activities": [
+    "Arranging Deals in Investments"
+   ],
+   "registeredOn": "2014-02-01",
+   "dissolvedOn": "2023-01-31",
+   "detail": true,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
+  },
+  {
+   "id": "D99180",
+   "type": "difc_entity",
+   "ref": "#99180",
+   "regNo": "99180",
+   "name": "Gate Annex Cafe LLC",
+   "status": "Active",
+   "inactive": false,
+   "category": "Retail",
+   "licenseType": "Non Regulated",
+   "legalStructure": "Limited Liability Company",
+   "activities": [
+    "Restaurant"
+   ],
+   "address": "Unit 14, Level 3, Gate Annex, Dubai International Financial Centre, Dubai, United Arab Emirates",
+   "registeredOn": "2023-06-01",
+   "detail": false,
+   "url": "https://www.difc.com/business/public-register",
+   "urlGuessed": true,
+   "register": "DIFC"
   },
   {
    "id": "N-f900110-waiver-fund-custody-arrangements-sample",
    "type": "notice",
    "name": "Waiver: fund custody arrangements (sample)",
    "noticeKind": "Waiver Notice",
-   "date": "2025-02-12"
+   "date": "2025-02-12",
+   "register": "DFSA"
   },
   {
    "id": "N-f900110-modification-capital-reporting-frequency-sample",
    "type": "notice",
    "name": "Modification: capital reporting frequency (sample)",
    "noticeKind": "Modification Notice",
-   "date": "2024-06-03"
+   "date": "2024-06-03",
+   "register": "DFSA"
   },
   {
    "id": "N-f900111-decision-notice-juniper-crest-capital-sample",
    "type": "notice",
    "name": "Decision Notice: Juniper Crest Capital (sample)",
-   "noticeKind": "Regulatory Action",
-   "date": "2022-09-21"
+   "noticeKind": "Decision Notice",
+   "date": "2022-09-21",
+   "register": "DFSA"
   },
   {
    "id": "X-pelican-point-investments-ltd",
    "type": "firm",
    "name": "Pelican Point Investments Ltd",
    "firmType": "External entity",
-   "external": true
+   "external": true,
+   "register": "DFSA"
   },
   {
    "id": "X-gulf-example-bank-pjsc",
    "type": "firm",
    "name": "Gulf Example Bank PJSC",
    "firmType": "External entity",
-   "external": true
+   "external": true,
+   "register": "DFSA"
   },
   {
    "id": "X-northgate-capital-adgm-ltd",
@@ -734,7 +990,82 @@
    "name": "Northgate Capital (ADGM) Ltd",
    "firmType": "External entity",
    "external": true,
-   "regulator": "FSRA"
+   "regulator": "FSRA",
+   "register": "DFSA"
+  },
+  {
+   "id": "DP-haddadmorton-leila",
+   "type": "difc_person",
+   "name": "Ms Leila Haddad-Morton",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-al-nuaimi-omar",
+   "type": "difc_person",
+   "name": "Mr Omar Al Nuaimi",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-holm-ingrid",
+   "type": "difc_person",
+   "name": "Ms Ingrid Holm",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-daniel-okafor",
+   "type": "difc_person",
+   "name": "Daniel Okafor",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-faisal-rahman",
+   "type": "difc_person",
+   "name": "Mr Faisal Rahman",
+   "register": "DIFC"
+  },
+  {
+   "id": "DC-saffron-dune-group-ltd-cayman",
+   "type": "difc_person",
+   "corporate": true,
+   "name": "Saffron Dune Group Ltd (Cayman)",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-priya-raman",
+   "type": "difc_person",
+   "name": "Ms Priya Raman",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-ashford-julian",
+   "type": "difc_person",
+   "name": "Mr Julian Ashford",
+   "register": "DIFC"
+  },
+  {
+   "id": "DC-qamar-harbour-bank-b-s-c",
+   "type": "difc_person",
+   "corporate": true,
+   "name": "Qamar Harbour Bank B.S.C.",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-haddad-karim",
+   "type": "difc_person",
+   "name": "Mr Karim Haddad",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-hassan-qureshi",
+   "type": "difc_person",
+   "name": "Mr Hassan Qureshi",
+   "register": "DIFC"
+  },
+  {
+   "id": "DP-rania-saleh",
+   "type": "difc_person",
+   "name": "Ms Rania Saleh",
+   "register": "DIFC"
   }
  ],
  "edges": [
@@ -744,7 +1075,7 @@
    "source": "F900110",
    "target": "N-f900110-waiver-fund-custody-arrangements-sample",
    "basis": "notice",
-   "label": "Waiver Notice"
+   "label": "waiver notice"
   },
   {
    "id": "e2",
@@ -752,7 +1083,7 @@
    "source": "F900110",
    "target": "N-f900110-modification-capital-reporting-frequency-sample",
    "basis": "notice",
-   "label": "Modification Notice"
+   "label": "modification notice"
   },
   {
    "id": "e3",
@@ -760,7 +1091,7 @@
    "source": "F900111",
    "target": "N-f900111-decision-notice-juniper-crest-capital-sample",
    "basis": "notice",
-   "label": "Regulatory Action"
+   "label": "decision notice"
   },
   {
    "id": "e4",
@@ -1423,7 +1754,7 @@
   {
    "id": "e1s",
    "type": "RELATED_ENTITY",
-   "source": "P-dn-sample-2022-07",
+   "source": "P-mr-restricted-sample-person-21-sep-2022",
    "target": "I900225",
    "basis": "register reference",
    "label": "same person (ref)"
@@ -1431,7 +1762,7 @@
   {
    "id": "e1t",
    "type": "RELATED_ENTITY",
-   "source": "P-dn-sample-2022-07",
+   "source": "P-mr-restricted-sample-person-21-sep-2022",
    "target": "F900111",
    "basis": "decision notice",
    "label": "named in notice"
@@ -1439,13 +1770,390 @@
   {
    "id": "e1u",
    "type": "RELATED_ENTITY",
-   "source": "P-dn-sample-2024-02",
+   "source": "P-ms-prohibited-sample-two-05-mar-2024",
    "target": "F900111",
    "basis": "decision notice",
    "label": "named in notice"
   },
   {
    "id": "e1v",
+   "type": "DIFC_ROLE",
+   "source": "DP-haddadmorton-leila",
+   "target": "D99101",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e1w",
+   "type": "DIFC_ROLE",
+   "source": "DP-al-nuaimi-omar",
+   "target": "D99101",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e1x",
+   "type": "DIFC_ROLE",
+   "source": "D99153",
+   "target": "D99101",
+   "roles": [
+    "Shareholder"
+   ],
+   "status": "current",
+   "label": "SH"
+  },
+  {
+   "id": "e1y",
+   "type": "DIFC_ROLE",
+   "source": "DP-holm-ingrid",
+   "target": "D99101",
+   "roles": [
+    "Director"
+   ],
+   "status": "former",
+   "to": "2020-06-30",
+   "label": "Dir"
+  },
+  {
+   "id": "e1z",
+   "type": "DIFC_ROLE",
+   "source": "DP-haddadmorton-leila",
+   "target": "D99102",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e20",
+   "type": "DIFC_ROLE",
+   "source": "DP-daniel-okafor",
+   "target": "D99102",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e21",
+   "type": "DIFC_ROLE",
+   "source": "D99150",
+   "target": "D99102",
+   "roles": [
+    "Shareholder"
+   ],
+   "status": "current",
+   "label": "SH"
+  },
+  {
+   "id": "e22",
+   "type": "DIFC_ROLE",
+   "source": "F900108",
+   "target": "D99102",
+   "roles": [
+    "Secretary"
+   ],
+   "status": "current",
+   "label": "Sec"
+  },
+  {
+   "id": "e23",
+   "type": "DIFC_ROLE",
+   "source": "DP-daniel-okafor",
+   "target": "D99150",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e24",
+   "type": "DIFC_ROLE",
+   "source": "DP-faisal-rahman",
+   "target": "D99150",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e25",
+   "type": "DIFC_ROLE",
+   "source": "DC-saffron-dune-group-ltd-cayman",
+   "target": "D99150",
+   "roles": [
+    "Shareholder"
+   ],
+   "status": "current",
+   "label": "SH"
+  },
+  {
+   "id": "e26",
+   "type": "DIFC_ROLE",
+   "source": "DP-faisal-rahman",
+   "target": "D99151",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e27",
+   "type": "DIFC_ROLE",
+   "source": "DP-haddadmorton-leila",
+   "target": "D99151",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e28",
+   "type": "DIFC_ROLE",
+   "source": "D99150",
+   "target": "D99151",
+   "roles": [
+    "Shareholder"
+   ],
+   "status": "current",
+   "label": "SH"
+  },
+  {
+   "id": "e29",
+   "type": "DIFC_ROLE",
+   "source": "F900108",
+   "target": "D99151",
+   "roles": [
+    "Secretary"
+   ],
+   "status": "current",
+   "label": "Sec"
+  },
+  {
+   "id": "e2a",
+   "type": "DIFC_ROLE",
+   "source": "DP-al-nuaimi-omar",
+   "target": "D99152",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e2b",
+   "type": "DIFC_ROLE",
+   "source": "DP-faisal-rahman",
+   "target": "D99152",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e2c",
+   "type": "DIFC_ROLE",
+   "source": "D99153",
+   "target": "D99152",
+   "roles": [
+    "Shareholder"
+   ],
+   "status": "current",
+   "label": "SH"
+  },
+  {
+   "id": "e2d",
+   "type": "DIFC_ROLE",
+   "source": "DP-al-nuaimi-omar",
+   "target": "D99153",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e2e",
+   "type": "DIFC_ROLE",
+   "source": "DP-priya-raman",
+   "target": "D99153",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e2f",
+   "type": "DIFC_ROLE",
+   "source": "DP-ashford-julian",
+   "target": "D99160",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e2g",
+   "type": "DIFC_ROLE",
+   "source": "DC-qamar-harbour-bank-b-s-c",
+   "target": "D99160",
+   "roles": [
+    "Shareholder"
+   ],
+   "status": "current",
+   "label": "SH"
+  },
+  {
+   "id": "e2h",
+   "type": "DIFC_ROLE",
+   "source": "DP-haddad-karim",
+   "target": "D99170",
+   "roles": [
+    "Director"
+   ],
+   "status": "former",
+   "to": "2017-04-15",
+   "label": "Dir"
+  },
+  {
+   "id": "e2i",
+   "type": "DIFC_ROLE",
+   "source": "DP-hassan-qureshi",
+   "target": "D99170",
+   "roles": [
+    "Director"
+   ],
+   "status": "former",
+   "to": "2022-09-21",
+   "label": "Dir"
+  },
+  {
+   "id": "e2j",
+   "type": "DIFC_ROLE",
+   "source": "DP-rania-saleh",
+   "target": "D99180",
+   "roles": [
+    "Director"
+   ],
+   "status": "current",
+   "label": "Dir"
+  },
+  {
+   "id": "e2k",
+   "type": "SAME_ENTITY",
+   "source": "D99101",
+   "target": "F900101",
+   "basis": "name match",
+   "label": "same entity",
+   "derived": true
+  },
+  {
+   "id": "e2l",
+   "type": "SAME_ENTITY",
+   "source": "D99102",
+   "target": "F900102",
+   "basis": "name match",
+   "label": "same entity",
+   "derived": true
+  },
+  {
+   "id": "e2m",
+   "type": "SAME_ENTITY",
+   "source": "D99160",
+   "target": "F900105",
+   "basis": "name match",
+   "label": "same entity",
+   "derived": true
+  },
+  {
+   "id": "e2n",
+   "type": "SAME_ENTITY",
+   "source": "D99170",
+   "target": "F900111",
+   "basis": "name match",
+   "label": "same entity",
+   "derived": true
+  },
+  {
+   "id": "e2o",
+   "type": "SAME_PERSON",
+   "source": "DP-haddadmorton-leila",
+   "target": "I900201",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2p",
+   "type": "SAME_PERSON",
+   "source": "DP-al-nuaimi-omar",
+   "target": "I900205",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2q",
+   "type": "SAME_PERSON",
+   "source": "DP-holm-ingrid",
+   "target": "I900228",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2r",
+   "type": "SAME_PERSON",
+   "source": "DP-daniel-okafor",
+   "target": "I900202",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2s",
+   "type": "SAME_PERSON",
+   "source": "DP-ashford-julian",
+   "target": "I900214",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2t",
+   "type": "SAME_PERSON",
+   "source": "DP-haddad-karim",
+   "target": "I900208",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2u",
+   "type": "SAME_PERSON",
+   "source": "DP-hassan-qureshi",
+   "target": "I900224",
+   "basis": "name + linked firm",
+   "label": "same person?",
+   "derived": true
+  },
+  {
+   "id": "e2v",
    "type": "RELATED_ENTITY",
    "source": "F900101",
    "target": "F900102",
@@ -1460,7 +2168,7 @@
    "derived": true
   },
   {
-   "id": "e1w",
+   "id": "e2w",
    "type": "RELATED_ENTITY",
    "source": "F900101",
    "target": "F900103",
@@ -1474,7 +2182,7 @@
    "derived": true
   },
   {
-   "id": "e1x",
+   "id": "e2x",
    "type": "RELATED_ENTITY",
    "source": "F900102",
    "target": "F900103",
@@ -1490,7 +2198,7 @@
    "derived": true
   },
   {
-   "id": "e1y",
+   "id": "e2y",
    "type": "RELATED_ENTITY",
    "source": "F900101",
    "target": "F900104",
@@ -1505,7 +2213,7 @@
    "derived": true
   },
   {
-   "id": "e1z",
+   "id": "e2z",
    "type": "RELATED_ENTITY",
    "source": "F900104",
    "target": "F900111",
@@ -1519,7 +2227,7 @@
    "derived": true
   },
   {
-   "id": "e20",
+   "id": "e30",
    "type": "RELATED_ENTITY",
    "source": "F900104",
    "target": "F900110",
@@ -1533,7 +2241,7 @@
    "derived": true
   },
   {
-   "id": "e21",
+   "id": "e31",
    "type": "RELATED_ENTITY",
    "source": "F900105",
    "target": "F900106",
@@ -1547,7 +2255,7 @@
    "derived": true
   },
   {
-   "id": "e22",
+   "id": "e32",
    "type": "RELATED_ENTITY",
    "source": "F900105",
    "target": "F900109",
@@ -1561,7 +2269,7 @@
    "derived": true
   },
   {
-   "id": "e23",
+   "id": "e33",
    "type": "RELATED_ENTITY",
    "source": "F900106",
    "target": "F900109",
@@ -1575,7 +2283,7 @@
    "derived": true
   },
   {
-   "id": "e24",
+   "id": "e34",
    "type": "RELATED_ENTITY",
    "source": "F900106",
    "target": "F900112",
@@ -1590,7 +2298,7 @@
    "derived": true
   },
   {
-   "id": "e25",
+   "id": "e35",
    "type": "RELATED_ENTITY",
    "source": "F900109",
    "target": "F900110",
@@ -1604,7 +2312,7 @@
    "derived": true
   },
   {
-   "id": "e26",
+   "id": "e36",
    "type": "RELATED_ENTITY",
    "source": "F900110",
    "target": "F900112",
@@ -1618,7 +2326,7 @@
    "derived": true
   },
   {
-   "id": "e27",
+   "id": "e37",
    "type": "RELATED_ENTITY",
    "source": "F900110",
    "target": "F900111",
@@ -1632,7 +2340,204 @@
    "derived": true
   },
   {
-   "id": "e28",
+   "id": "e38",
+   "type": "RELATED_ENTITY",
+   "source": "D99101",
+   "target": "D99102",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-haddadmorton-leila"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e39",
+   "type": "RELATED_ENTITY",
+   "source": "D99101",
+   "target": "D99151",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-haddadmorton-leila"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3a",
+   "type": "RELATED_ENTITY",
+   "source": "D99102",
+   "target": "D99151",
+   "basis": "shared officers",
+   "count": 3,
+   "current": 3,
+   "via": [
+    "DP-haddadmorton-leila",
+    "D99150",
+    "F900108"
+   ],
+   "label": "3 shared officers",
+   "derived": true
+  },
+  {
+   "id": "e3b",
+   "type": "RELATED_ENTITY",
+   "source": "D99101",
+   "target": "D99152",
+   "basis": "shared officers",
+   "count": 2,
+   "current": 2,
+   "via": [
+    "DP-al-nuaimi-omar",
+    "D99153"
+   ],
+   "label": "2 shared officers",
+   "derived": true
+  },
+  {
+   "id": "e3c",
+   "type": "RELATED_ENTITY",
+   "source": "D99101",
+   "target": "D99153",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-al-nuaimi-omar"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3d",
+   "type": "RELATED_ENTITY",
+   "source": "D99152",
+   "target": "D99153",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-al-nuaimi-omar"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3e",
+   "type": "RELATED_ENTITY",
+   "source": "D99102",
+   "target": "D99150",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-daniel-okafor"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3f",
+   "type": "RELATED_ENTITY",
+   "source": "D99150",
+   "target": "D99151",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-faisal-rahman"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3g",
+   "type": "RELATED_ENTITY",
+   "source": "D99150",
+   "target": "D99152",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-faisal-rahman"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3h",
+   "type": "RELATED_ENTITY",
+   "source": "D99151",
+   "target": "D99152",
+   "basis": "shared officers",
+   "count": 1,
+   "current": 1,
+   "via": [
+    "DP-faisal-rahman"
+   ],
+   "label": "1 shared officer",
+   "derived": true
+  },
+  {
+   "id": "e3i",
+   "type": "SHARED_ADDRESS",
+   "source": "D99101",
+   "target": "D99153",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3j",
+   "type": "SHARED_ADDRESS",
+   "source": "D99153",
+   "target": "F900101",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3k",
+   "type": "SHARED_ADDRESS",
+   "source": "D99102",
+   "target": "D99150",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3l",
+   "type": "SHARED_ADDRESS",
+   "source": "D99102",
+   "target": "F900103",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3m",
+   "type": "SHARED_ADDRESS",
+   "source": "D99150",
+   "target": "F900102",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3n",
+   "type": "SHARED_ADDRESS",
+   "source": "D99150",
+   "target": "F900103",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3o",
    "type": "SHARED_ADDRESS",
    "source": "F900102",
    "target": "F900103",
@@ -1641,7 +2546,34 @@
    "derived": true
   },
   {
-   "id": "e29",
+   "id": "e3p",
+   "type": "SHARED_ADDRESS",
+   "source": "D99151",
+   "target": "F900108",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3q",
+   "type": "SHARED_ADDRESS",
+   "source": "D99151",
+   "target": "F900110",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3r",
+   "type": "SHARED_ADDRESS",
+   "source": "D99151",
+   "target": "F900112",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
+  },
+  {
+   "id": "e3s",
    "type": "SHARED_ADDRESS",
    "source": "F900108",
    "target": "F900110",
@@ -1650,7 +2582,7 @@
    "derived": true
   },
   {
-   "id": "e2a",
+   "id": "e3t",
    "type": "SHARED_ADDRESS",
    "source": "F900108",
    "target": "F900112",
@@ -1659,13 +2591,24 @@
    "derived": true
   },
   {
-   "id": "e2b",
+   "id": "e3u",
    "type": "SHARED_ADDRESS",
    "source": "F900110",
    "target": "F900112",
    "basis": "registered address",
    "label": "same address",
    "derived": true
+  },
+  {
+   "id": "e3v",
+   "type": "SHARED_ADDRESS",
+   "source": "D99152",
+   "target": "D99180",
+   "basis": "registered address",
+   "label": "same address",
+   "derived": true
   }
- ]
+ ],
+ "difcSource": "https://www.difc.com/business/public-register",
+ "difcUpdated": "2026-12-02"
 }
