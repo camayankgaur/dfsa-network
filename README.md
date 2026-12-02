@@ -40,13 +40,14 @@ dfsa.ae public register ──▶ scripts/fetch-dfsa.mjs ──▶ .cache/dfsa-r
                          public/data/dfsa-graph.json ◀───┘ ──▶ scripts/build.mjs ──▶ docs/
 ```
 
-- **Discovery.** The scraper reads `sitemap.xml`, then the listing page for each category (`/public-register/firms`, `/individuals`, `/funds`, `/passport-funds`, `/prohibited-individuals`), and follows pagination links. If the listings show a total but no page links, it tries the usual page parameters.
+- **Discovery.** The register's listings stop at page 100 (1,000 results), and the default view hides withdrawn records. Keyword search matches reference numbers, so the scraper searches by reference prefix (`F0…`, `I0…`, `C0…`) and splits a prefix into ten narrower ones whenever it hits the cap. This covers the whole register: about 2,100 firms, 11,000 individuals and 420 funds, including withdrawn ones.
+- **Profiles opened.** The scraper opens every firm, fund and passported-fund page, and the pages of **current** individuals (about 4,200). Withdrawn individuals are recorded from the listing, and their links to firms come from each firm's Individuals tab. Tick **all_individuals** when you run the workflow (or pass `--all-individuals`) to open their pages as well. That adds about 7,000 pages and roughly 2½ hours.
 - **Politeness.** It checks `robots.txt` first and sends one request at a time, 1.5 s apart by default, with jitter. It backs off exponentially on 429 and 5xx responses, honours `Retry-After`, and sends a User-Agent that names the repository. It caches pages, so a failed run resumes where it stopped.
 - **Parsing** (`scripts/lib/parse.mjs`). The register pages are label/value blocks ("DFSA Reference Number" → `F006541`) plus simple tables. The parsers read the visible text lines first, which keeps them working through cosmetic markup changes, then use `<table>` rows and links where they exist.
 - **Normalising** (`public/js/dfsa-normalize.js`). This turns raw records into graph nodes and edges, merges duplicates, resolves fund managers and appointed agents by reference number or name, and computes the derived links.
 - **Safety checks.** If fewer than 50 firms are parsed, which usually means the site changed, the run fails and does **not** overwrite the live dataset. The previous file is kept as `dfsa-graph.previous.json`. A summary of every run appears on the Actions page.
 
-A full run is about 4,000–5,000 pages, roughly 2 hours at the default delay. The workflow timeout is 5½ hours.
+A default full run is about 8,000 pages, roughly 3 hours at the default 1.2 s delay. The workflow timeout is 5½ hours.
 
 ### Scraper options
 
@@ -120,6 +121,23 @@ Use **Data › Load file** or **Data › Paste records**. The app accepts:
 - a CSV export. Each row can be an entity and/or a role. Recognised columns are `type, ref, name, firm_ref, firm_name, functions, status, effective_date, withdrawal_date, address, firm_type, legal_status, endorsements, fund_manager, appointed_agent, parent_ref, fund_category`. Use `;` to separate several functions. See `public/data/examples/register-export-example.csv`.
 
 Uploaded data stays in your browser (in localStorage when it fits). Choose **Data › Use published register data** to switch back.
+
+## Excel export
+
+There are two ways to get the data into Excel:
+
+1. **Full register workbook.** Choose **Data › Download full register workbook (.xlsx)** in the app, or open `https://<user>.github.io/<repo>/data/dfsa-register.xlsx` directly.
+   - It is rebuilt by `npm run build` every time the dataset refreshes, including the weekly GitHub Action.
+   - Sheets: About · Firms · Individuals · Roles · Funds · Prohibited-Restricted · Notices · Bridges · Shared officers (derived) · Shared address (derived).
+   - Every sheet has a frozen header and filters. Dates are real Excel dates, withdrawn rows are greyed out, and each row links to its official register entry or decision notice.
+2. **Export current view to Excel** (**Data** menu). This saves exactly what is on the canvas, with your filters applied, as an *Entities* sheet and a *Relationships* sheet, plus an *About* sheet that records the filters. It runs in the browser and loads the SheetJS library from jsDelivr the first time you use it.
+
+From the command line:
+
+```bash
+npm run excel                                   # live dataset (or sample) → docs/data/dfsa-register.xlsx
+node scripts/export-excel.mjs my-graph.json out.xlsx
+```
 
 ## Using the explorer
 
