@@ -1,0 +1,77 @@
+name: Update DFSA register data
+
+on:
+  schedule:
+    - cron: '23 1 * * 1'        # Mondays 01:23 UTC (05:23 Dubai)
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Max profiles per category (blank = all; use 5 for a test run)'
+        required: false
+        default: ''
+      delay:
+        description: 'Milliseconds between requests'
+        required: false
+        default: '1500'
+      skip_individuals:
+        description: 'Skip individual profile pages (faster, but roles have no function names)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dfsa-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Restore page cache (lets a failed run resume)
+        uses: actions/cache@v4
+        with:
+          path: .cache/html
+          key: dfsa-html-${{ github.run_id }}
+          restore-keys: dfsa-html-
+
+      - name: Fetch register
+        run: |
+          ARGS="--delay ${{ inputs.delay || '1500' }} --cache-hours 20"
+          if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }} --out public/data/dfsa-graph.test.json"; fi
+          if [ "${{ inputs.skip_individuals }}" = "true" ]; then ARGS="$ARGS --skip-individuals"; fi
+          node scripts/fetch-dfsa.mjs $ARGS
+
+      - name: Upload test output
+        if: ${{ inputs.limit != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dfsa-test-run
+          path: public/data/dfsa-graph.test.json
+
+      - name: Validate and build site
+        if: ${{ inputs.limit == '' }}
+        run: |
+          node scripts/validate-graph.mjs public/data/dfsa-graph.json
+          node scripts/build.mjs
+
+      - name: Commit updated data
+        if: ${{ inputs.limit == '' }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/dfsa-graph.json docs
+          if git diff --staged --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "data: DFSA register refresh $(date -u +%Y-%m-%d)"
+          git push
