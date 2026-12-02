@@ -31,7 +31,7 @@ const limit = args.limit ? +args.limit : Infinity;
 const only = new Set(String(args.only || 'firm,individual,fund,passported_fund,prohibited').split(','));
 const out = resolve(root, args.out || 'public/data/dfsa-graph.json');
 const minFirms = args['min-firms'] != null ? +args['min-firms'] : (isFinite(limit) ? 0 : 50);
-const maxListingPages = +(args['max-pages'] || 600);
+const maxListingPages = +(args['max-pages'] || 700);
 const debugDir = join(root, '.cache/debug');
 const log = (...a) => console.log(...a);
 const client = createClient({ delay, cacheDir: join(root, '.cache/html'), cacheMaxAgeH: +(args['cache-hours'] || 0), userAgent: args['user-agent'] || `dfsa-network-explorer/1.0 (research visualisation; ${process.env.GITHUB_REPOSITORY ? 'https://github.com/' + process.env.GITHUB_REPOSITORY : 'local run'})`, log });
@@ -58,28 +58,28 @@ async function fromSitemap() {
 }
 
 async function fromListing(kind) {
+  // The register lists 10 entries per page at <listing>?page=N (infinite scroll in the browser).
+  // Walk pages until two in a row add nothing new, or we pass the advertised total.
   const start = new URL(LISTINGS[kind], BASE).href;
-  const found = new Set(), visited = new Set(), queue = [start];
-  let total = null, prohibitedRows = [];
-  while (queue.length && visited.size < maxListingPages) {
-    const u = queue.shift(); if (visited.has(u)) continue; visited.add(u);
-    const html = await page(u); if (!html) continue;
+  const found = new Set(), types = new Map(), prohibitedRows = [];
+  let total = null, empty = 0;
+  for (let p = 1; p <= maxListingPages; p++) {
+    const u = p === 1 ? start : `${start}?page=${p}`;
+    let html; try { html = await page(u) } catch (e) { log(`  page ${p}: ${e.message}`); if (++empty >= 2) break; continue }
+    if (!html) { if (++empty >= 2) break; continue }
     const r = parseListing(html, u);
     if (total == null) total = r.total;
-    const before = found.size;
+    const before = found.size + prohibitedRows.length;
     r.links.filter(l => kindOf(l) === kind).forEach(l => found.add(l));
-    if (kind === 'prohibited') prohibitedRows.push(...parseProhibited(html, u));
-    for (const p of r.pages) if (!visited.has(p)) queue.push(p);
-    // no pagination links but the page says there are more: probe common page params
-    if (!queue.length && found.size > before && total && found.size < total) {
-      for (const param of ['ccm_paging_p', 'page', 'p']) {
-        const nu = new URL(start); const cur = +(new URL(u).searchParams.get(param) || 1); nu.searchParams.set(param, cur + 1);
-        if (!visited.has(nu.href) && (u === start || new URL(u).searchParams.has(param))) { queue.push(nu.href); break }
-      }
-    }
-    if (visited.size % 10 === 0) log(`  ${kind}: ${visited.size} listing pages, ${found.size} profiles${total ? ' of ~' + total : ''}`);
+    for (const row of r.rows) if (row.url && kindOf(row.url) === kind) types.set(row.url, row.cols[row.cols.length - 1] || '');
+    if (kind === 'prohibited') for (const row of parseProhibited(html, u)) if (!prohibitedRows.some(q => q.name === row.name && q.date === row.date)) prohibitedRows.push(row);
+    const added = found.size + prohibitedRows.length - before;
+    if (!added) { if (++empty >= 2) break } else empty = 0;
+    if (isFinite(limit) && kind !== 'prohibited' && found.size >= limit) break;
+    if (total && p >= Math.ceil(total / 10) + 2) break;
+    if (p % 10 === 0) log(`  ${kind}: ${p} listing pages, ${found.size + prohibitedRows.length} entries${total ? ' of ' + total : ''}`);
   }
-  return { found, total, prohibitedRows };
+  return { found, total, prohibitedRows, types };
 }
 
 async function main() {
@@ -91,13 +91,13 @@ async function main() {
   log('Discovering profiles from sitemap…');
   for (const u of await fromSitemap()) { const k = kindOf(u); if (k && only.has(k)) urls[k].add(u) }
   const raw = { firms: [], individuals: [], funds: [], passportedFunds: [], prohibited: [] };
-  const totals = {};
+  const totals = {}, listingTypes = new Map();
   for (const kind of Object.keys(urls)) {
     if (!only.has(kind)) continue;
     log(`Listing ${kind}…`);
     try {
       const r = await fromListing(kind);
-      r.found.forEach(u => urls[kind].add(u)); totals[kind] = r.total;
+      r.found.forEach(u => urls[kind].add(u)); totals[kind] = r.total; r.types.forEach((v, k) => listingTypes.set(k, v));
       if (kind === 'prohibited') raw.prohibited.push(...r.prohibitedRows);
     } catch (e) { log(`  listing failed: ${e.message}`) }
     log(`  ${urls[kind].size} ${kind} profile URLs${totals[kind] ? ' (register says ' + totals[kind] + ')' : ''}`);
@@ -114,6 +114,8 @@ async function main() {
       try {
         const html = await page(u); if (!html) { failures.push([u, '404']); continue }
         const rec = parsers[kind](html, u);
+        if (rec && kind === 'firm' && !rec.firmType && listingTypes.get(u)) rec.firmType = listingTypes.get(u);
+        if (rec && kind === 'fund' && !rec.fundType && listingTypes.get(u)) rec.fundType = listingTypes.get(u);
         if (rec && (rec.name || rec.ref)) bucket[kind].push(rec); else failures.push([u, 'no name/ref parsed']);
       } catch (e) { failures.push([u, e.message]) }
       if (++n % 25 === 0) log(`  ${kind}: ${n}/${list.length} (${client.count} requests, ${Math.round((Date.now() - t0) / 60000)} min)`);
