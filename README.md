@@ -59,13 +59,20 @@ node scripts/fetch-dfsa.mjs --delay 2500 --cache-hours 20
 
 ### Tuning the scraper
 
-I couldn't reach dfsa.ae from the environment where this was built. The parsers are therefore based on the register's published page structure, and they are tested against fixtures that reproduce it (`test/fixtures/`), not against the live site. Before the first full run:
+The parsers were checked against the live register in December 2026, and `test/fixtures/live-*.html` reproduces that markup:
 
-1. Run `npm run fetch:test`, which takes 5 profiles per category and saves the HTML to `.cache/debug/`.
-2. Open `.cache/dfsa-raw.json` and check names, references, functions, dates, managers and agents.
-3. If a field is empty, open the matching HTML in `.cache/debug/` and adjust the label lists or the parser in `scripts/lib/parse.mjs`. Then copy the page into `test/fixtures/`, add an assertion to `test/parse.test.mjs`, and run `npm test`.
+- **Listings** paginate at `<listing>?page=N`, 10 entries per page. The browser shows them as infinite scroll. Each row is an `a.table-row` holding `.col` cells, and on the firms listing the last cell is the firm type (Authorised Firms, DNFBP, …).
+- **Firm pages** have three tab panes: `#firms` (details, then the list of financial services), `#individuals` (name · reference · type · effective date · withdrawal date) and `#regulatory` (title · category · date). Notices are read **only** from `#regulatory`, never from the site menus.
+- **Individual pages** have one block per firm in `#individuals` (Firm Name, Individual type, Functions, Effective Date, Withdrawal Date), plus a `#firms` table of references. Functions are matched to firms **by firm name**, because the two lists come in different orders.
+- **Fund pages** have a details pane (Fund Type = Public / Exempt / QIF, "Fund Manager Name - F001118", Jurisdiction) and a pane listing sub-funds or the umbrella fund.
+- **Prohibited / restricted list**: each entry is an `a.table-row` with three cells (date `dd-mm-yyyy`, name, Ongoing/Past). It links to the decision-notice PDF and has no profile page.
 
-**Known heuristics to check.** On an individual's page, the blocks of functions are matched to the firms table by order. When the counts differ, each firm gets the functions from blocks of the same status (current or withdrawn), and the role is flagged `functionsApprox`. Firm types other than Authorised Firm are inferred from page cues (audit scope for auditors, for example). If the listing filters expose firm type, pass it through as `firmType`.
+If the DFSA changes its pages:
+
+1. Run `npm run fetch:test`, which fetches 5 profiles per category and saves the HTML to `.cache/debug/`.
+2. Check `.cache/dfsa-raw.json`.
+3. Adjust `scripts/lib/parse.mjs`: the `LABELS` list and the `parse*Live` functions.
+4. Add the new page to `test/fixtures/` and run `npm test`.
 
 ## Data model (`dfsa-graph.json`)
 
